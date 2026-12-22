@@ -75,3 +75,41 @@ export interface RecipeFilters {
   category: Category | null
   tags: string[]
 }
+
+/** A photo in the form: already stored, or chosen and waiting to be uploaded. */
+export type DraftPhoto = { path: string } | { blob: Blob; url: string } | null
+
+export interface IngredientDraft {
+  key: string
+  quantity: string
+  unit: string
+  name: string
+  description: string
+}
+
+export interface BlockDraft {
+  key: string
+  type: CookingBlock['type']
+  heading: string
+  text: string
+  photo: DraftPhoto
+  caption: string
+  timerMinutes: string
+}
+
+/** The recipe form. Inputs are kept as text until saving. */
+export interface RecipeDraft {
+  id: string
+  title: string
+  description: string
+  category: Category | ''
+  preparationTime: string
+  cookingTime: string
+  servings: string
+  difficulty: string
+  status: RecipeStatus
+  cover: DraftPhoto
+  tagIds: string[]
+  ingredients: IngredientDraft[]
+  blocks: BlockDraft[]
+}

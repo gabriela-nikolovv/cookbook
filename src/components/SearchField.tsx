@@ -28,7 +28,7 @@ export function SearchField({ value, onChange }: SearchFieldProps) {
   }, [draft, onChange])
 
   return (
-    <label className="flex flex-1 items-center gap-3 border-b border-espresso pb-3 focus-within:border-terracotta-deep md:max-w-2xl">
+    <label className="flex flex-1 items-center gap-3 rounded-full border border-line bg-beige/45 px-5 py-3 transition-colors focus-within:border-sage md:max-w-2xl">
       <Search aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.5} />
       <span className="sr-only">Search recipes</span>
       <input

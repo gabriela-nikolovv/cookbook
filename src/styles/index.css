@@ -1,14 +1,14 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-cream: #f4ede1;
-  --color-beige: #e8ddce;
+  --color-cream: #faf8f4;
+  --color-beige: #f0ece5;
   --color-sage: #89947a;
   --color-terracotta: #b86d57;
   --color-terracotta-deep: #93503c;
   --color-espresso: #493b34;
   --color-muted: #6f6058;
-  --color-line: #d8cab8;
+  --color-line: #e5dfd6;
 
   --font-script: 'Great Vibes', cursive;
   --font-serif: 'Cormorant Garamond Variable', Georgia, serif;

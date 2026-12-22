@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { site } from '../lib/site'
@@ -24,13 +25,17 @@ export function PublicLayout() {
               {site.name}
             </Link>
           )}
-          <nav aria-label="Main" className="flex gap-5 text-sm font-medium sm:gap-8 sm:text-base">
+          <nav aria-label="Main" className="flex items-center gap-5 text-sm font-medium sm:gap-8 sm:text-base">
             <NavLink to="/" end className={navLink}>
               Home
             </NavLink>
             <NavLink to="/recipes" className={navLink}>
               <span className="sm:hidden">Recipes</span>
               <span className="hidden sm:inline">Explore Recipes</span>
+            </NavLink>
+            <NavLink to="/admin/recipes/new" className="-mr-2 grid size-10 place-items-center hover:text-terracotta-deep">
+              <Plus aria-hidden="true" className="size-6" strokeWidth={1.5} />
+              <span className="sr-only">Add a recipe</span>
             </NavLink>
           </nav>
         </div>

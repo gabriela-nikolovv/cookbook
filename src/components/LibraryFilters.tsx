@@ -50,7 +50,7 @@ export function LibraryFilters({ filters, tags, onChange }: LibraryFiltersProps)
                 type="button"
                 aria-pressed={selected}
                 onClick={() => toggleTag(tag.slug)}
-                className="flex min-h-10 items-center gap-1.5 border border-line px-3.5 text-sm transition-colors hover:border-espresso aria-pressed:border-espresso aria-pressed:bg-espresso aria-pressed:text-cream"
+                className="flex min-h-10 items-center gap-1.5 rounded-full border border-line px-4 text-sm transition-colors hover:border-sage aria-pressed:border-espresso aria-pressed:bg-espresso aria-pressed:text-cream"
               >
                 {tag.name}
                 {selected && <X aria-hidden="true" className="size-3.5" />}

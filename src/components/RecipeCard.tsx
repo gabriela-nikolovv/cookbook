@@ -9,7 +9,7 @@ export function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
 
   return (
     <Link to={`/recipes/${recipe.slug}`} className="group block">
-      <div className="aspect-4/5 overflow-hidden">
+      <div className="aspect-4/5 overflow-hidden rounded-2xl">
         <Photo
           src={imageUrl(recipe.cover_image_path)}
           alt=""

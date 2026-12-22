@@ -1,27 +1,66 @@
-// Stage 3 replaces these bodies with Supabase queries. The signatures stay.
+import { supabase } from '../lib/supabase'
 import type { Recipe, RecipeFilters, RecipeSummary, Tag } from '../types/recipe'
-import { sampleRecipes } from './sampleRecipes'
 
+export const IMAGE_BUCKET = 'recipe-images'
+
+const TAGS = 'recipe_tags(tags(id,name,slug))'
+const SUMMARY = `id,title,slug,description,category,cover_image_path,status,created_at,${TAGS}`
+const FULL = `*,${TAGS},ingredients(*),cooking_blocks(*)`
+
+type Row = Record<string, unknown> & { recipe_tags: { tags: Tag }[] }
+
+function withTags({ recipe_tags, ...recipe }: Row) {
+  return { ...recipe, tags: recipe_tags.map((link) => link.tags).sort((a, b) => a.name.localeCompare(b.name)) }
+}
+
+function toRecipe(row: Row): Recipe {
+  const recipe = withTags(row) as unknown as Recipe
+  recipe.ingredients.sort((a, b) => a.position - b.position)
+  recipe.cooking_blocks.sort((a, b) => a.position - b.position)
+  return recipe
+}
+
+/** Published recipes matching the search, the category and ALL of the tags. */
 export async function listRecipes({ search, category, tags }: RecipeFilters): Promise<RecipeSummary[]> {
-  const query = search.trim().toLowerCase()
-  return sampleRecipes.filter(
-    (recipe) =>
-      (!category || recipe.category === category) &&
-      tags.every((slug) => recipe.tags.some((tag) => tag.slug === slug)) &&
-      `${recipe.title}\n${recipe.description ?? ''}`.toLowerCase().includes(query),
-  )
+  const { data, error } = await supabase
+    .rpc('search_recipes', { search, category_filter: category, tag_slugs: tags })
+    .select(SUMMARY)
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return (data as unknown as Row[]).map((row) => withTags(row) as unknown as RecipeSummary)
 }
 
-export async function getRecipeBySlug(slug: string): Promise<Recipe | null> {
-  return sampleRecipes.find((recipe) => recipe.slug === slug) ?? null
+/** Every recipe the current user may see, drafts included for the admin. */
+export async function listAllRecipes(): Promise<(RecipeSummary & Pick<Recipe, 'status'>)[]> {
+  const { data, error } = await supabase.from('recipes').select(SUMMARY).order('updated_at', { ascending: false })
+  if (error) throw error
+  return (data as unknown as Row[]).map((row) => withTags(row) as unknown as Recipe)
 }
 
+async function findRecipe(column: 'slug' | 'id', value: string): Promise<Recipe | null> {
+  // The database only returns drafts to the admin.
+  const { data, error } = await supabase.from('recipes').select(FULL).eq(column, value).maybeSingle()
+  if (error) throw error
+  return data ? toRecipe(data as unknown as Row) : null
+}
+
+export const getRecipeBySlug = (slug: string) => findRecipe('slug', slug)
+export const getRecipeById = (id: string) => findRecipe('id', id)
+
+/** Most used first. A tag also counts the recipes of the tags under it, as the filter does. */
 export async function listTags(): Promise<Tag[]> {
-  const bySlug = new Map(sampleRecipes.flatMap((recipe) => recipe.tags).map((tag) => [tag.slug, tag]))
-  return [...bySlug.values()].sort((a, b) => a.name.localeCompare(b.name))
+  // "*" rather than a list of columns: parent_id only exists once the ready-made tags are added.
+  const { data, error } = await supabase.from('tags').select('*,recipe_tags(recipe_id)')
+  if (error) throw error
+  const rows = data as unknown as (Tag & { parent_id?: string | null; recipe_tags: { recipe_id: string }[] })[]
+  const uses = (id: string) =>
+    new Set(rows.filter((tag) => tag.id === id || tag.parent_id === id).flatMap((tag) => tag.recipe_tags.map((link) => link.recipe_id))).size
+  const count = new Map(rows.map((tag) => [tag.id, uses(tag.id)]))
+  return rows
+    .sort((a, b) => count.get(b.id)! - count.get(a.id)! || a.name.localeCompare(b.name))
+    .map(({ id, name, slug }) => ({ id, name, slug }))
 }
 
-/** Turns a stored image path into a URL. Stage 3 resolves it through Supabase Storage. */
 export function imageUrl(path: string | null | undefined): string | null {
-  return path ?? null
+  return path ? supabase.storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl : null
 }
