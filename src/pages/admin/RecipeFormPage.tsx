@@ -113,7 +113,7 @@ function RecipeForm({ recipe }: { recipe: Recipe | null }) {
               </label>
               <label className="block">
                 <span className={label}>Description</span>
-                <textarea rows={3} value={draft.description} onChange={(e) => change('description', e.target.value)} className={field} />
+                <input value={draft.description} onChange={(e) => change('description', e.target.value)} className={field} />
               </label>
               <fieldset>
                 <legend className={label}>Category</legend>
@@ -151,24 +151,28 @@ function RecipeForm({ recipe }: { recipe: Recipe | null }) {
             <BlocksEditor blocks={draft.blocks} onChange={(update) => change('blocks', update)} />
           </Section>
         </div>
-
-        <div className="mt-10 flex justify-end">
-          <button type="button" className={secondary} onClick={() => open(tab === 'Recipe' ? 'Cooking' : 'Recipe')}>
-            {tab === 'Recipe' ? 'Next: Cooking' : 'Back to Recipe'}
-          </button>
-        </div>
       </fieldset>
 
       <div className="sticky bottom-0 mt-8 border-t border-line bg-cream py-4">
         {error && <p role="alert" className="mb-3 text-terracotta-deep">{error}</p>}
         <div className="flex flex-wrap items-center justify-end gap-3">
+          {tab === 'Cooking' && (
+            <button type="button" className={`${secondary} mr-auto`} onClick={() => open('Recipe')}>
+              Back
+            </button>
+          )}
           {saving && <span className="mr-auto text-muted">Saving, please wait</span>}
           <button type="button" className={secondary} disabled={saving} onClick={() => void save('draft')}>
             {published ? 'Unpublish' : 'Save draft and preview'}
           </button>
-          <button type="button" className={primary} disabled={saving} onClick={() => void save('published')}>
+          <button type="button" className={tab === 'Cooking' ? primary : secondary} disabled={saving} onClick={() => void save('published')}>
             {published ? 'Save changes' : 'Publish'}
           </button>
+          {tab === 'Recipe' && (
+            <button type="button" className={primary} disabled={saving} onClick={() => open('Cooking')}>
+              Next: Cooking
+            </button>
+          )}
         </div>
       </div>
     </form>
