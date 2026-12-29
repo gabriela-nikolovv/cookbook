@@ -16,10 +16,14 @@ export function Glitter() {
 
     const sprinkle = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse' || still.matches) return
-      if (Math.hypot(event.clientX - lastX, event.clientY - lastY) < 12) return
+      if (Math.hypot(event.clientX - lastX, event.clientY - lastY) < 8) return
       lastX = event.clientX
       lastY = event.clientY
 
+      for (let i = 0; i < 2; i++) sparkle()
+    }
+
+    const sparkle = () => {
       // Every fourth one is a glint, the rest are fine dust.
       const glint = ++count % 4 === 0
       const size = glint ? between(9, 13) : between(2, 4)
@@ -28,7 +32,7 @@ export function Glitter() {
       // The glow sits on the outer element, because a clip-path would cut it off.
       const spark = document.createElement('span')
       spark.setAttribute('aria-hidden', 'true')
-      spark.style.cssText = `position:fixed;z-index:50;pointer-events:none;width:${size}px;height:${size}px;left:${lastX + between(-10, 10) - size / 2}px;top:${lastY + between(-10, 10) - size / 2}px;filter:drop-shadow(0 0 3px ${colour})`
+      spark.style.cssText = `position:fixed;z-index:50;pointer-events:none;width:${size}px;height:${size}px;left:${lastX + between(-14, 14) - size / 2}px;top:${lastY + between(-14, 14) - size / 2}px;filter:drop-shadow(0 0 3px ${colour}) drop-shadow(0 0 6px ${colour})`
       const shape = document.createElement('span')
       shape.style.cssText = `display:block;width:100%;height:100%;background:${colour};${glint ? `clip-path:${STAR}` : 'border-radius:50%'}`
       spark.append(shape)
