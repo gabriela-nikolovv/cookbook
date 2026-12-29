@@ -8,7 +8,6 @@ import { Photo } from '../components/Photo'
 import { ShoppingList } from '../components/ShoppingList'
 import { useAsync } from '../hooks/useAsync'
 import { useSession } from '../hooks/useSession'
-import { TimersProvider } from '../hooks/useTimers'
 import { site } from '../lib/site'
 import { getRecipeBySlug, imageUrl } from '../services/recipes'
 import type { Recipe } from '../types/recipe'
@@ -118,9 +117,7 @@ export function RecipePage() {
       ) : failed ? (
         <Message title="The recipe could not be loaded">Check your connection and refresh the page.</Message>
       ) : recipe ? (
-        <TimersProvider key={recipe.id}>
-          <RecipeView recipe={recipe} />
-        </TimersProvider>
+        <RecipeView key={recipe.id} recipe={recipe} />
       ) : (
         <Message title="Recipe not found">It may have been removed or unpublished.</Message>
       )}

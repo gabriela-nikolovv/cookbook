@@ -11,7 +11,6 @@ export const newBlock = (type: BlockDraft['type']): BlockDraft => ({
   text: '',
   photo: null,
   caption: '',
-  timerMinutes: '',
 })
 
 export const emptyDraft = (): RecipeDraft => ({
@@ -54,7 +53,6 @@ export function toDraft(recipe: Recipe): RecipeDraft {
         text: text(content.text),
         photo: stored(content.image_path as string | undefined),
         caption: text(content.image_caption),
-        timerMinutes: content.timer_seconds ? String(Number(content.timer_seconds) / 60) : '',
       }
     }),
   }
@@ -65,7 +63,7 @@ export const usedIngredients = (draft: RecipeDraft) =>
   draft.ingredients.filter((i) => hasText(i.name, i.quantity, i.unit, i.description))
 /** Blocks left completely empty are not saved. */
 export const usedBlocks = (draft: RecipeDraft) =>
-  draft.blocks.filter((b) => b.photo || hasText(b.heading, b.text, b.caption, b.timerMinutes))
+  draft.blocks.filter((b) => b.photo || hasText(b.heading, b.text, b.caption))
 
 /** Returns the first problem, or null when the draft can be saved. */
 export function findProblem(draft: RecipeDraft): string | null {
@@ -76,7 +74,6 @@ export function findProblem(draft: RecipeDraft): string | null {
     if (block.type === 'image') {
       if (!block.photo) return 'Every photo block needs a photo.'
     } else if (!block.text.trim()) return 'Every step, note and tip needs some text.'
-    if (block.timerMinutes && !(Number(block.timerMinutes) > 0)) return 'A timer must be more than 0 minutes.'
   }
   return null
 }

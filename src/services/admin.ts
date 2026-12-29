@@ -28,12 +28,12 @@ const imagePaths = (recipe: Recipe | null) =>
     : []
 
 function blockContent(block: BlockDraft, imagePath: string | null) {
-  const { type, heading, text, caption, timerMinutes } = block
+  const { type, heading, text, caption } = block
   const photo = imagePath ? { image_path: imagePath, image_caption: caption.trim() || undefined } : {}
   const words = { heading: heading.trim() || undefined, text: text.trim() }
   if (type === 'image') return photo
   if (type !== 'instruction') return words
-  return { ...words, ...photo, timer_seconds: timerMinutes ? Math.round(Number(timerMinutes) * 60) : undefined }
+  return { ...words, ...photo }
 }
 
 /** Uploads new photos, stores the recipe, then deletes photos it no longer uses. Returns the slug. */

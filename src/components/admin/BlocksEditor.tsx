@@ -87,7 +87,6 @@ export function BlocksEditor({ blocks, onChange }: Props) {
           if (main) number += 1
           const name = `Step ${number}`
           const titled = Boolean(main?.heading) || opened.includes(`${main?.key}:title`)
-          const timed = Boolean(main?.timerMinutes) || opened.includes(`${main?.key}:timer`)
 
           return (
             <li key={main?.key ?? group[0].key} className="space-y-3 border-b border-line py-4 first:pt-0">
@@ -123,19 +122,6 @@ export function BlocksEditor({ blocks, onChange }: Props) {
                     onChange={(event) => set(main.key, { text: event.target.value })}
                     className={`${field} field-sizing-content`}
                   />
-                  {timed && (
-                    <label className="flex items-center gap-3 text-sm">
-                      Timer, minutes
-                      <input
-                        type="number"
-                        min="0"
-                        step="any"
-                        value={main.timerMinutes}
-                        onChange={(event) => set(main.key, { timerMinutes: event.target.value })}
-                        className={`${field} max-w-28`}
-                      />
-                    </label>
-                  )}
                   {photoFields(main, name)}
                 </div>
               )}
@@ -147,11 +133,6 @@ export function BlocksEditor({ blocks, onChange }: Props) {
                   {!titled && (
                     <button type="button" className={extra} onClick={() => open(`${main.key}:title`)}>
                       <Plus aria-hidden="true" className="size-3.5" /> Title
-                    </button>
-                  )}
-                  {!timed && (
-                    <button type="button" className={extra} onClick={() => open(`${main.key}:timer`)}>
-                      <Plus aria-hidden="true" className="size-3.5" /> Timer
                     </button>
                   )}
                   {(['note', 'warning'] as const).map((type) => (

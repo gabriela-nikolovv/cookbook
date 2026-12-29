@@ -28,7 +28,6 @@ export interface InstructionBlock extends BlockBase {
     text: string
     image_path?: string
     image_caption?: string
-    timer_seconds?: number
   }
 }
 
@@ -90,7 +89,6 @@ export interface BlockDraft {
   text: string
   photo: DraftPhoto
   caption: string
-  timerMinutes: string
 }
 
 /** The recipe form. Inputs are kept as text until saving. */

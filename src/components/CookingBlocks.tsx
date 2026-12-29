@@ -1,7 +1,6 @@
 import { imageUrl } from '../services/recipes'
 import type { CookingBlock } from '../types/recipe'
 import { Photo } from './Photo'
-import { StepTimer } from './StepTimer'
 
 function Figure({ path, caption }: { path: string; caption?: string }) {
   return (
@@ -17,14 +16,13 @@ export function Block({ block, step, large }: { block: CookingBlock; step?: numb
   const indent = large ? '' : 'sm:ml-18'
   switch (block.type) {
     case 'instruction': {
-      const { heading, text, image_path, image_caption, timer_seconds } = block.content
+      const { heading, text, image_path, image_caption } = block.content
       return (
         <div className={large ? '' : 'grid grid-cols-[2.5rem_1fr] sm:grid-cols-[4.5rem_1fr]'}>
           {!large && <span className="font-serif text-4xl leading-none text-terracotta lining-nums sm:text-5xl">{step}</span>}
           <div className="space-y-3">
-            {heading && <h3 className="text-2xl leading-tight sm:text-3xl">{heading}</h3>}
-            <p className={`${large ? 'text-2xl' : 'text-lg'} leading-relaxed whitespace-pre-line`}>{text}</p>
-            {timer_seconds && <StepTimer id={block.id} seconds={timer_seconds} />}
+            {heading && <h3 className={`${large ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl'} leading-tight font-semibold`}>{heading}</h3>}
+            <p className={`${large ? 'text-xl sm:text-2xl' : 'text-lg'} leading-relaxed whitespace-pre-line`}>{text}</p>
             {image_path && <Figure path={image_path} caption={image_caption} />}
           </div>
         </div>

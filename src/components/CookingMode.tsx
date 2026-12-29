@@ -1,6 +1,5 @@
 import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useTimers } from '../hooks/useTimers'
 import type { CookingBlock } from '../types/recipe'
 import { groupSteps } from '../utils/steps'
 import { Block } from './CookingBlocks'
@@ -21,7 +20,6 @@ export function CookingMode({ title, blocks, shoppingList, onClose }: CookingMod
   const scroller = useRef<HTMLDivElement>(null)
   const [index, setIndex] = useState(0)
   const [listOpen, setListOpen] = useState(false)
-  const { timers } = useTimers()
   const steps = groupSteps(blocks)
 
   useEffect(() => {
@@ -40,11 +38,6 @@ export function CookingMode({ title, blocks, shoppingList, onClose }: CookingMod
     setListOpen(false)
     setIndex(Math.max(0, Math.min(steps.length - 1, to)))
   }
-
-  // Timers that ran out on a step that is not on screen.
-  const elsewhere = steps
-    .map((step, number) => ({ number, done: step.some((block) => timers[block.id]?.done) }))
-    .filter(({ number, done }) => done && (number !== index || listOpen))
 
   return (
     <dialog
@@ -70,18 +63,6 @@ export function CookingMode({ title, blocks, shoppingList, onClose }: CookingMod
         <div className="h-1 overflow-hidden rounded-full bg-beige">
           <div className="h-full rounded-full bg-sage transition-all" style={{ width: `${((index + 1) / steps.length) * 100}%` }} />
         </div>
-
-        {elsewhere.map(({ number }) => (
-          <button
-            key={number}
-            type="button"
-            role="alert"
-            onClick={() => go(number)}
-            className="mt-3 rounded-2xl bg-terracotta/10 px-5 py-3 text-left font-semibold text-terracotta-deep"
-          >
-            The timer for step {number + 1} is done. Show it
-          </button>
-        ))}
 
         <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto py-8">
           {listOpen ? (
