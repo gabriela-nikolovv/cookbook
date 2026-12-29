@@ -19,10 +19,6 @@ export const emptyDraft = (): RecipeDraft => ({
   title: '',
   description: '',
   category: '',
-  preparationTime: '',
-  cookingTime: '',
-  servings: '',
-  difficulty: '',
   status: 'draft',
   cover: null,
   tagIds: [],
@@ -39,10 +35,6 @@ export function toDraft(recipe: Recipe): RecipeDraft {
     title: recipe.title,
     description: text(recipe.description),
     category: recipe.category,
-    preparationTime: text(recipe.preparation_time),
-    cookingTime: text(recipe.cooking_time),
-    servings: text(recipe.servings),
-    difficulty: text(recipe.difficulty),
     status: recipe.status,
     cover: stored(recipe.cover_image_path),
     tagIds: recipe.tags.map((tag) => tag.id),
@@ -79,9 +71,6 @@ export const usedBlocks = (draft: RecipeDraft) =>
 export function findProblem(draft: RecipeDraft): string | null {
   if (!draft.title.trim()) return 'Give the recipe a title.'
   if (!draft.category) return 'Choose Sweet or Savory.'
-  const whole = (value: string, min: number) => !value || (Number.isInteger(Number(value)) && Number(value) >= min)
-  if (!whole(draft.preparationTime, 0) || !whole(draft.cookingTime, 0)) return 'Times must be whole minutes.'
-  if (!whole(draft.servings, 1)) return 'Servings must be a whole number, 1 or more.'
   if (usedIngredients(draft).some((i) => !i.name.trim())) return 'Every ingredient needs a name.'
   for (const block of usedBlocks(draft)) {
     if (block.type === 'image') {

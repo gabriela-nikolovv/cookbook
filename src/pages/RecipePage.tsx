@@ -12,22 +12,9 @@ import { TimersProvider } from '../hooks/useTimers'
 import { site } from '../lib/site'
 import { getRecipeBySlug, imageUrl } from '../services/recipes'
 import type { Recipe } from '../types/recipe'
-import { categoryLabel, formatMinutes } from '../utils/format'
-
-function recipeFacts(recipe: Recipe): [label: string, value: string][] {
-  const { preparation_time: prep, cooking_time: cook, servings, difficulty } = recipe
-  const facts: [string, string | null][] = [
-    ['Preparation', prep ? formatMinutes(prep) : null],
-    ['Cooking', cook ? formatMinutes(cook) : null],
-    ['Total', prep && cook ? formatMinutes(prep + cook) : null],
-    ['Servings', servings ? String(servings) : null],
-    ['Difficulty', difficulty],
-  ]
-  return facts.filter((fact): fact is [string, string] => Boolean(fact[1]))
-}
+import { categoryLabel } from '../utils/format'
 
 function RecipeView({ recipe }: { recipe: Recipe }) {
-  const facts = recipeFacts(recipe)
   const { ingredients, cooking_blocks: blocks } = recipe
   const [checked, setChecked] = useState<string[]>([])
   const [cooking, setCooking] = useState(false)
@@ -63,16 +50,6 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
               </li>
             ))}
           </ul>
-          {facts.length > 0 && (
-            <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-5 border-t border-line pt-6">
-              {facts.map(([label, value]) => (
-                <div key={label}>
-                  <dt className="text-sm text-muted">{label}</dt>
-                  <dd className="font-serif text-2xl font-medium lining-nums">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
         </div>
       </header>
 

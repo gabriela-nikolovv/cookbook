@@ -55,7 +55,6 @@ export async function saveRecipe(draft: RecipeDraft, status: RecipeStatus, befor
       const photo = block.type === 'instruction' || block.type === 'image' ? block.photo : null
       blocks.push({ type: block.type, content: blockContent(block, await place(photo, 'cooking')) })
     }
-    const number = (value: string) => (value ? Number(value) : null)
     const { data, error } = await supabase.rpc('save_recipe', {
       recipe: {
         id: draft.id,
@@ -63,10 +62,6 @@ export async function saveRecipe(draft: RecipeDraft, status: RecipeStatus, befor
         description: draft.description,
         category: draft.category,
         cover_image_path: cover,
-        preparation_time: number(draft.preparationTime),
-        cooking_time: number(draft.cookingTime),
-        servings: number(draft.servings),
-        difficulty: draft.difficulty,
         status,
         tag_ids: draft.tagIds,
         ingredients: usedIngredients(draft),

@@ -61,10 +61,6 @@ export interface RecipeSummary {
 }
 
 export interface Recipe extends RecipeSummary {
-  preparation_time: number | null
-  cooking_time: number | null
-  servings: number | null
-  difficulty: string | null
   status: RecipeStatus
   ingredients: Ingredient[]
   cooking_blocks: CookingBlock[]
@@ -103,10 +99,6 @@ export interface RecipeDraft {
   title: string
   description: string
   category: Category | ''
-  preparationTime: string
-  cookingTime: string
-  servings: string
-  difficulty: string
   status: RecipeStatus
   cover: DraftPhoto
   tagIds: string[]

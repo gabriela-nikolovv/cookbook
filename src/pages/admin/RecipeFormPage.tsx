@@ -26,12 +26,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 const tabs = ['Recipe', 'Cooking'] as const
 type Tab = (typeof tabs)[number]
 
-const numbers = [
-  { key: 'preparationTime', label: 'Preparation, minutes' },
-  { key: 'cookingTime', label: 'Cooking, minutes' },
-  { key: 'servings', label: 'Servings' },
-] as const
-
 function RecipeForm({ recipe }: { recipe: Recipe | null }) {
   const navigate = useNavigate()
   const [draft, setDraft] = useState<RecipeDraft>(() => (recipe ? toDraft(recipe) : emptyDraft()))
@@ -141,18 +135,6 @@ function RecipeForm({ recipe }: { recipe: Recipe | null }) {
               <div>
                 <span className={label}>Tags</span>
                 <TagPicker selected={draft.tagIds} onChange={(update) => change('tagIds', update)} />
-              </div>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                {numbers.map(({ key, label: text }) => (
-                  <label key={key} className="block">
-                    <span className={label}>{text}</span>
-                    <input type="number" min="0" value={draft[key]} onChange={(e) => change(key, e.target.value)} className={field} />
-                  </label>
-                ))}
-                <label className="block">
-                  <span className={label}>Difficulty</span>
-                  <input value={draft.difficulty} onChange={(e) => change('difficulty', e.target.value)} className={field} />
-                </label>
               </div>
             </div>
           </Section>
