@@ -1,4 +1,5 @@
-import { X } from 'lucide-react'
+import { ChevronDown, X } from 'lucide-react'
+import { useState } from 'react'
 import type { Category, RecipeFilters, Tag } from '../types/recipe'
 import { SearchField } from './SearchField'
 
@@ -15,6 +16,9 @@ interface LibraryFiltersProps {
 }
 
 export function LibraryFilters({ filters, tags, onChange }: LibraryFiltersProps) {
+  const [open, setOpen] = useState(false)
+  // Closed, only the picked tags stay in sight.
+  const shown = open ? tags : tags.filter((tag) => filters.tags.includes(tag.slug))
   const toggleTag = (slug: string) =>
     onChange({
       tags: filters.tags.includes(slug) ? filters.tags.filter((tag) => tag !== slug) : [...filters.tags, slug],
@@ -42,7 +46,16 @@ export function LibraryFilters({ filters, tags, onChange }: LibraryFiltersProps)
 
       {tags.length > 0 && (
         <div role="group" aria-label="Tags" className="flex flex-wrap gap-2">
-          {tags.map((tag) => {
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+            className="flex min-h-10 items-center gap-1.5 rounded-full bg-beige px-4 text-sm font-semibold transition-colors hover:text-terracotta-deep"
+          >
+            Tags
+            <ChevronDown aria-hidden="true" className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} />
+          </button>
+          {shown.map((tag) => {
             const selected = filters.tags.includes(tag.slug)
             return (
               <button
