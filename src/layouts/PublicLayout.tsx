@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Glitter } from '../components/Glitter'
 import { site } from '../lib/site'
 
 const navLink = 'border-b border-transparent py-1.5 transition-colors hover:border-espresso aria-[current=page]:border-espresso'
@@ -43,6 +44,7 @@ export function PublicLayout() {
       <main key={pathname} className="page-enter flex flex-1 flex-col">
         <Outlet />
       </main>
+      <Glitter />
     </div>
   )
 }
