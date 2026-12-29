@@ -5,10 +5,9 @@ import { move } from '../../utils/list'
 import { RowControls } from './RowControls'
 import { field, secondary } from './styles'
 
-const columns: { key: 'quantity' | 'unit' | 'name' | 'description'; label: string; width: string }[] = [
-  { key: 'quantity', label: 'Quantity', width: 'sm:col-span-2' },
-  { key: 'unit', label: 'Unit', width: 'sm:col-span-2' },
-  { key: 'name', label: 'Ingredient', width: 'col-span-2 sm:col-span-4' },
+const columns: { key: 'name' | 'quantity' | 'description'; label: string; width: string }[] = [
+  { key: 'name', label: 'Ingredient', width: 'col-span-2 sm:col-span-5' },
+  { key: 'quantity', label: 'Quantity', width: 'col-span-2 sm:col-span-3' },
   { key: 'description', label: 'Extra detail', width: 'col-span-2 sm:col-span-4' },
 ]
 

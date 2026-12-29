@@ -1,6 +1,9 @@
 import { imageUrl } from '../services/recipes'
-import type { CookingBlock } from '../types/recipe'
+import type { CookingBlock, PartBlock } from '../types/recipe'
+import { splitParts } from '../utils/steps'
+import { Bullet } from './Bullet'
 import { Photo } from './Photo'
+import { Wait } from './Wait'
 
 function Figure({ path, caption }: { path: string; caption?: string }) {
   return (
@@ -11,15 +14,15 @@ function Figure({ path, caption }: { path: string; caption?: string }) {
   )
 }
 
-/** `large` is for cooking mode: bigger type, and no number column or indent. */
-export function Block({ block, step, large }: { block: CookingBlock; step?: number; large?: boolean }) {
+/** `large` is for cooking mode: bigger type, and no star column or indent. */
+export function Block({ block, large }: { block: Exclude<CookingBlock, PartBlock>; large?: boolean }) {
   const indent = large ? '' : 'sm:ml-18'
   switch (block.type) {
     case 'instruction': {
       const { heading, text, image_path, image_caption } = block.content
       return (
         <div className={large ? '' : 'grid grid-cols-[2.5rem_1fr] sm:grid-cols-[4.5rem_1fr]'}>
-          {!large && <span className="font-serif text-4xl leading-none text-terracotta lining-nums sm:text-5xl">{step}</span>}
+          {!large && <Bullet className={heading ? 'mt-2.5 sm:mt-3' : 'mt-1.5'} />}
           <div className="space-y-3">
             {heading && <h3 className={`${large ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl'} leading-tight font-semibold`}>{heading}</h3>}
             <p className={`${large ? 'text-xl sm:text-2xl' : 'text-lg'} leading-relaxed whitespace-pre-line`}>{text}</p>
@@ -56,13 +59,17 @@ export function Block({ block, step, large }: { block: CookingBlock; step?: numb
 }
 
 export function CookingBlocks({ blocks }: { blocks: CookingBlock[] }) {
-  let step = 0
   return (
-    <div className="max-w-3xl space-y-10">
-      {blocks.map((block) => {
-        if (block.type === 'instruction') step += 1
-        return <Block key={block.id} block={block} step={step} />
-      })}
+    <div className="max-w-3xl space-y-14">
+      {splitParts(blocks).map(({ part, blocks: inPart }) => (
+        <div key={part?.id ?? 'start'} className="space-y-10">
+          {part && <h3 className="border-b border-line pb-2 text-4xl text-terracotta-deep">{part.content.heading}</h3>}
+          {inPart.map((block) => (
+            <Block key={block.id} block={block} />
+          ))}
+          {part?.content.text && <Wait text={part.content.text} />}
+        </div>
+      ))}
     </div>
   )
 }

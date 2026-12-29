@@ -5,6 +5,7 @@ import { CookingBlocks } from '../components/CookingBlocks'
 import { CookingMode } from '../components/CookingMode'
 import { Message } from '../components/Message'
 import { Photo } from '../components/Photo'
+import { RecipeNotes } from '../components/RecipeNotes'
 import { ShoppingList } from '../components/ShoppingList'
 import { useAsync } from '../hooks/useAsync'
 import { useSession } from '../hooks/useSession'
@@ -20,6 +21,7 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
   const toggle = (id: string) =>
     setChecked((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]))
   const shoppingList = <ShoppingList ingredients={ingredients} checked={checked} onToggle={toggle} />
+  const notes = recipe.notes && <RecipeNotes text={recipe.notes} />
 
   return (
     <article>
@@ -53,13 +55,25 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
       </header>
 
       <div className="mt-16 grid gap-16 lg:mt-24 lg:grid-cols-[4fr_8fr] lg:gap-20">
-        {ingredients.length > 0 && (
-          <section aria-labelledby="shopping-list" className="lg:sticky lg:top-8 lg:self-start">
-            <h2 id="shopping-list" className="mb-6 text-4xl sm:text-5xl">
-              Shopping List
-            </h2>
-            {shoppingList}
-          </section>
+        {(ingredients.length > 0 || notes) && (
+          <div className="space-y-14 lg:sticky lg:top-8 lg:self-start">
+            {ingredients.length > 0 && (
+              <section aria-labelledby="shopping-list">
+                <h2 id="shopping-list" className="mb-6 text-4xl sm:text-5xl">
+                  Shopping List
+                </h2>
+                {shoppingList}
+              </section>
+            )}
+            {notes && (
+              <section aria-labelledby="notes">
+                <h2 id="notes" className="mb-6 text-4xl sm:text-5xl">
+                  Notes
+                </h2>
+                {notes}
+              </section>
+            )}
+          </div>
         )}
         {blocks.length > 0 && (
           <section aria-labelledby="cooking">
@@ -83,7 +97,12 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
         <CookingMode
           title={recipe.title}
           blocks={blocks}
-          shoppingList={ingredients.length > 0 ? shoppingList : <p>No ingredients listed.</p>}
+          shoppingList={
+            <div className="space-y-8">
+              {ingredients.length > 0 ? shoppingList : <p>No ingredients listed.</p>}
+              {notes}
+            </div>
+          }
           onClose={() => setCooking(false)}
         />
       )}

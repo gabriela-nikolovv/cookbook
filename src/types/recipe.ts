@@ -11,7 +11,6 @@ export interface Ingredient {
   id: string
   name: string
   quantity: string | null
-  unit: string | null
   description: string | null
   position: number
 }
@@ -46,7 +45,13 @@ export interface ImageBlock extends BlockBase {
   content: { image_path: string; image_caption?: string }
 }
 
-export type CookingBlock = InstructionBlock | NoteBlock | WarningBlock | ImageBlock
+/** Starts a part, such as "Day 1". `text` is what to wait for once it is done. */
+export interface PartBlock extends BlockBase {
+  type: 'part'
+  content: { heading: string; text?: string }
+}
+
+export type CookingBlock = InstructionBlock | NoteBlock | WarningBlock | ImageBlock | PartBlock
 
 /** What a card in the library needs. */
 export interface RecipeSummary {
@@ -61,6 +66,7 @@ export interface RecipeSummary {
 
 export interface Recipe extends RecipeSummary {
   status: RecipeStatus
+  notes: string | null
   ingredients: Ingredient[]
   cooking_blocks: CookingBlock[]
 }
@@ -77,7 +83,6 @@ export type DraftPhoto = { path: string } | { blob: Blob; url: string } | null
 export interface IngredientDraft {
   key: string
   quantity: string
-  unit: string
   name: string
   description: string
 }
@@ -100,6 +105,7 @@ export interface RecipeDraft {
   status: RecipeStatus
   cover: DraftPhoto
   tagIds: string[]
+  notes: string
   ingredients: IngredientDraft[]
   blocks: BlockDraft[]
 }

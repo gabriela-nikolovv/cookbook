@@ -1,8 +1,9 @@
 import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { CookingBlock } from '../types/recipe'
-import { groupSteps } from '../utils/steps'
+import { groupSteps, splitParts } from '../utils/steps'
 import { Block } from './CookingBlocks'
+import { Wait } from './Wait'
 
 const button =
   'inline-flex min-h-12 items-center gap-2 rounded-full border border-line px-5 font-semibold transition-colors hover:border-sage hover:bg-beige disabled:opacity-30'
@@ -20,7 +21,15 @@ export function CookingMode({ title, blocks, shoppingList, onClose }: CookingMod
   const scroller = useRef<HTMLDivElement>(null)
   const [index, setIndex] = useState(0)
   const [listOpen, setListOpen] = useState(false)
-  const steps = groupSteps(blocks)
+
+  const parts = splitParts(blocks)
+  const pages = parts.flatMap(({ part, blocks: inPart }) => {
+    const steps = groupSteps(inPart)
+    // A part with no steps yet still gets its own page.
+    if (!steps.length) steps.push([])
+    return steps.map((step, number) => ({ part, step, last: number === steps.length - 1 }))
+  })
+  const page = pages[index]
 
   useEffect(() => {
     dialog.current?.showModal()
@@ -36,7 +45,7 @@ export function CookingMode({ title, blocks, shoppingList, onClose }: CookingMod
 
   const go = (to: number) => {
     setListOpen(false)
-    setIndex(Math.max(0, Math.min(steps.length - 1, to)))
+    setIndex(Math.max(0, Math.min(pages.length - 1, to)))
   }
 
   return (
@@ -60,24 +69,45 @@ export function CookingMode({ title, blocks, shoppingList, onClose }: CookingMod
           </button>
         </div>
 
-        <div className="h-1 overflow-hidden rounded-full bg-beige">
-          <div className="h-full rounded-full bg-sage transition-all" style={{ width: `${((index + 1) / steps.length) * 100}%` }} />
+        <div
+          role="progressbar"
+          aria-label="Progress"
+          aria-valuenow={Math.round(((index + 1) / pages.length) * 100)}
+          className="h-1 shrink-0 overflow-hidden rounded-full bg-beige"
+        >
+          <div className="h-full rounded-full bg-sage transition-all" style={{ width: `${((index + 1) / pages.length) * 100}%` }} />
         </div>
+
+        {/* Jump straight to a part, for recipes made over several days. */}
+        {parts.some(({ part }) => part) && (
+          <div role="group" aria-label="Parts" className="flex shrink-0 gap-2 overflow-x-auto pt-3">
+            {parts.map(({ part }) =>
+              part ? (
+                <button
+                  key={part.id}
+                  type="button"
+                  aria-pressed={!listOpen && page.part === part}
+                  onClick={() => go(pages.findIndex((other) => other.part === part))}
+                  className="min-h-10 shrink-0 rounded-full border border-line px-4 text-sm font-semibold aria-pressed:border-espresso aria-pressed:bg-espresso aria-pressed:text-cream"
+                >
+                  {part.content.heading}
+                </button>
+              ) : null,
+            )}
+          </div>
+        )}
 
         <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto py-8">
           {listOpen ? (
             shoppingList
           ) : (
-            <>
-              <p aria-live="polite" className="mb-5 font-serif text-3xl text-terracotta-deep lining-nums">
-                Step {index + 1} of {steps.length}
-              </p>
-              <div className="space-y-8">
-                {steps[index].map((block) => (
-                  <Block key={block.id} block={block} large />
-                ))}
-              </div>
-            </>
+            <div aria-live="polite" className="space-y-8">
+              {page.part && <p className="font-serif text-3xl text-terracotta-deep">{page.part.content.heading}</p>}
+              {page.step.map((block) => (
+                <Block key={block.id} block={block} large />
+              ))}
+              {page.last && page.part?.content.text && <Wait text={page.part.content.text} />}
+            </div>
           )}
         </div>
 
@@ -85,7 +115,7 @@ export function CookingMode({ title, blocks, shoppingList, onClose }: CookingMod
           <button type="button" className={button} disabled={index === 0} onClick={() => go(index - 1)}>
             <ArrowLeft aria-hidden="true" className="size-4" /> Previous
           </button>
-          {index === steps.length - 1 ? (
+          {index === pages.length - 1 ? (
             <button type="button" className={button} onClick={onClose}>
               Finish
             </button>

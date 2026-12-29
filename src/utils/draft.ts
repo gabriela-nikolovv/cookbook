@@ -2,7 +2,7 @@ import type { BlockDraft, DraftPhoto, IngredientDraft, Recipe, RecipeDraft } fro
 
 export const newKey = () => crypto.randomUUID()
 
-export const newIngredient = (): IngredientDraft => ({ key: newKey(), quantity: '', unit: '', name: '', description: '' })
+export const newIngredient = (): IngredientDraft => ({ key: newKey(), quantity: '', name: '', description: '' })
 
 export const newBlock = (type: BlockDraft['type']): BlockDraft => ({
   key: newKey(),
@@ -21,6 +21,7 @@ export const emptyDraft = (): RecipeDraft => ({
   status: 'draft',
   cover: null,
   tagIds: [],
+  notes: '',
   ingredients: [newIngredient()],
   blocks: [newBlock('instruction')],
 })
@@ -37,10 +38,10 @@ export function toDraft(recipe: Recipe): RecipeDraft {
     status: recipe.status,
     cover: stored(recipe.cover_image_path),
     tagIds: recipe.tags.map((tag) => tag.id),
+    notes: text(recipe.notes),
     ingredients: recipe.ingredients.map((item) => ({
       key: item.id,
       quantity: text(item.quantity),
-      unit: text(item.unit),
       name: item.name,
       description: text(item.description),
     })),
@@ -60,7 +61,7 @@ export function toDraft(recipe: Recipe): RecipeDraft {
 
 const hasText = (...values: string[]) => values.some((value) => value.trim())
 export const usedIngredients = (draft: RecipeDraft) =>
-  draft.ingredients.filter((i) => hasText(i.name, i.quantity, i.unit, i.description))
+  draft.ingredients.filter((i) => hasText(i.name, i.quantity, i.description))
 /** Blocks left completely empty are not saved. */
 export const usedBlocks = (draft: RecipeDraft) =>
   draft.blocks.filter((b) => b.photo || hasText(b.heading, b.text, b.caption))
@@ -71,7 +72,9 @@ export function findProblem(draft: RecipeDraft): string | null {
   if (!draft.category) return 'Choose Sweet or Savory.'
   if (usedIngredients(draft).some((i) => !i.name.trim())) return 'Every ingredient needs a name.'
   for (const block of usedBlocks(draft)) {
-    if (block.type === 'image') {
+    if (block.type === 'part') {
+      if (!block.heading.trim()) return 'Every part needs a name.'
+    } else if (block.type === 'image') {
       if (!block.photo) return 'Every photo block needs a photo.'
     } else if (!block.text.trim()) return 'Every step, note and tip needs some text.'
   }

@@ -1,0 +1,16 @@
+import { Bullet } from './Bullet'
+
+/** The recipe's own notes, one to a line. */
+export function RecipeNotes({ text }: { text: string }) {
+  const lines = text.split('\n').filter((line) => line.trim())
+  return (
+    <ul className="space-y-2 border-t border-line pt-4">
+      {lines.map((line, index) => (
+        <li key={index} className="flex items-start gap-4">
+          <Bullet className="mt-1" />
+          {line.trim()}
+        </li>
+      ))}
+    </ul>
+  )
+}

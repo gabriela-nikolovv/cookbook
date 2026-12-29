@@ -4,11 +4,12 @@ import type { BlockDraft } from '../../types/recipe'
 import { newBlock } from '../../utils/draft'
 import { move } from '../../utils/list'
 import { groupSteps } from '../../utils/steps'
+import { Bullet } from '../Bullet'
 import { PhotoField } from './PhotoField'
 import { RowControls } from './RowControls'
 import { field, icon, secondary } from './styles'
 
-const names: Record<BlockDraft['type'], string> = { instruction: 'Step', note: 'Note', warning: 'Tip', image: 'Photo' }
+const names: Record<BlockDraft['type'], string> = { instruction: 'Step', note: 'Note', warning: 'Tip', image: 'Photo', part: 'Part' }
 const extra = 'inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted transition-colors hover:bg-beige hover:text-espresso'
 
 interface Props {
@@ -79,12 +80,49 @@ export function BlocksEditor({ blocks, onChange }: Props) {
   )
 
   let number = 0
+
+  const controls = (index: number, name: string, onRemove: () => void) => (
+    <RowControls
+      name={name}
+      index={index}
+      count={steps.length}
+      onMove={(to) => onChange((list) => move(groupSteps(list), index, to).flat())}
+      onRemove={onRemove}
+    />
+  )
   return (
     <div>
       <ol>
         {steps.map((group, index) => {
+          const [first] = group
+          if (first.type === 'part') {
+            const partName = first.heading || 'Part'
+            return (
+              <li key={first.key} className="space-y-2 border-b border-line py-4 first:pt-0">
+                <div className="flex items-center gap-2">
+                  <input
+                    aria-label="Part name"
+                    placeholder="Part name, e.g. Day 1 · Cream"
+                    value={first.heading}
+                    onChange={(event) => set(first.key, { heading: event.target.value })}
+                    className={`${field} font-serif text-2xl`}
+                  />
+                  {/* Removing a part keeps its steps. */}
+                  {controls(index, partName, () => without([first.key]))}
+                </div>
+                <input
+                  aria-label={`Wait after ${partName}`}
+                  placeholder="Then wait, e.g. overnight in the fridge (optional)"
+                  value={first.text}
+                  onChange={(event) => set(first.key, { text: event.target.value })}
+                  className={`${field} text-sm`}
+                />
+              </li>
+            )
+          }
+
           const main = group.find((block) => block.type === 'instruction')
-          if (main) number += 1
+          if (main) number += 1 // only for screen readers
           const name = `Step ${number}`
           const titled = Boolean(main?.heading) || opened.includes(`${main?.key}:title`)
 
@@ -93,17 +131,13 @@ export function BlocksEditor({ blocks, onChange }: Props) {
               {main && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-3">
-                    <h3 className="text-2xl lining-nums">{name}</h3>
-                    <RowControls
-                      name={name}
-                      index={index}
-                      count={steps.length}
-                      onMove={(to) => onChange((list) => move(groupSteps(list), index, to).flat())}
-                      onRemove={() => {
-                        if (group.length === 1 || window.confirm(`Remove ${name} with its notes and tips?`))
-                          without(group.map((block) => block.key))
-                      }}
-                    />
+                    <h3 className="flex items-center gap-2 text-2xl">
+                      <Bullet /> Step
+                    </h3>
+                    {controls(index, name, () => {
+                      if (group.length === 1 || window.confirm('Remove this step with its notes and tips?'))
+                        without(group.map((block) => block.key))
+                    })}
                   </div>
                   {titled && (
                     <input
@@ -148,9 +182,14 @@ export function BlocksEditor({ blocks, onChange }: Props) {
         })}
       </ol>
 
-      <button type="button" className={`${secondary} mt-5`} onClick={() => onChange((list) => [...list, newBlock('instruction')])}>
-        <Plus aria-hidden="true" className="size-4" /> Add step
-      </button>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <button type="button" className={secondary} onClick={() => onChange((list) => [...list, newBlock('instruction')])}>
+          <Plus aria-hidden="true" className="size-4" /> Add step
+        </button>
+        <button type="button" className={secondary} onClick={() => onChange((list) => [...list, newBlock('part')])}>
+          <Plus aria-hidden="true" className="size-4" /> Add part
+        </button>
+      </div>
     </div>
   )
 }

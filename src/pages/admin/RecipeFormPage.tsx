@@ -144,7 +144,17 @@ function RecipeForm({ recipe }: { recipe: Recipe | null }) {
           </Section>
           <Section title="Shopping list">
             <IngredientsEditor items={draft.ingredients} onChange={(items) => change('ingredients', items)} />
-          </Section>
+            </Section>
+            <Section title="Notes">
+              <textarea
+                aria-label="Notes"
+                placeholder="One per line, e.g. 25 cm baking tray"
+                rows={2}
+                value={draft.notes}
+                onChange={(e) => change('notes', e.target.value)}
+                className={`${field} field-sizing-content`}
+              />
+            </Section>
         </div>
         <div hidden={tab !== 'Cooking'}>
           <Section title="Cooking">

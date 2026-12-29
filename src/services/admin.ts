@@ -64,6 +64,7 @@ export async function saveRecipe(draft: RecipeDraft, status: RecipeStatus, befor
         cover_image_path: cover,
         status,
         tag_ids: draft.tagIds,
+        notes: draft.notes,
         ingredients: usedIngredients(draft),
         cooking_blocks: blocks,
       },
