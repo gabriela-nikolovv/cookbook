@@ -1,11 +1,18 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { imageUrl } from '../services/recipes'
 import type { RecipeSummary } from '../types/recipe'
+import { libraryPlace } from '../utils/libraryPlace'
 import { Photo } from './Photo'
 
 export function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
+  const { search } = useLocation()
+
   return (
-    <Link to={`/recipes/${recipe.slug}`} className="group block">
+    <Link
+      to={`/recipes/${recipe.slug}`}
+      onClick={() => Object.assign(libraryPlace, { search, scrollY: window.scrollY })}
+      className="group block"
+    >
       <div className="aspect-4/5 overflow-hidden rounded-2xl">
         <Photo
           src={imageUrl(recipe.cover_image_path)}

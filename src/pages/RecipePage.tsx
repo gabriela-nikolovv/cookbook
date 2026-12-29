@@ -13,6 +13,7 @@ import { site } from '../lib/site'
 import { getRecipeBySlug, imageUrl } from '../services/recipes'
 import type { Recipe } from '../types/recipe'
 import { categoryLabel } from '../utils/format'
+import { libraryPlace } from '../utils/libraryPlace'
 
 function RecipeView({ recipe }: { recipe: Recipe }) {
   const { ingredients, cooking_blocks: blocks } = recipe
@@ -118,7 +119,11 @@ export function RecipePage() {
 
   return (
     <div className="page pt-2 pb-24">
-      <Link to="/recipes" className="mb-5 inline-flex items-center gap-2 py-2 hover:text-terracotta-deep">
+      <Link
+        to={`/recipes${libraryPlace.search}`}
+        state={{ returning: true }}
+        className="mb-5 inline-flex items-center gap-2 py-2 hover:text-terracotta-deep"
+      >
         <ArrowLeft aria-hidden="true" className="size-4" /> All recipes
       </Link>
       {signedIn && recipe && (

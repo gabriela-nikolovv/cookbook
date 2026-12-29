@@ -1,4 +1,5 @@
-import { useSearchParams } from 'react-router-dom'
+import { useLayoutEffect, useRef } from 'react'
+import { useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
 import { LibraryFilters } from '../components/LibraryFilters'
 import { Message } from '../components/Message'
 import { RecipeCard } from '../components/RecipeCard'
@@ -6,6 +7,7 @@ import { useAsync } from '../hooks/useAsync'
 import { site } from '../lib/site'
 import { listRecipes, listTags } from '../services/recipes'
 import type { RecipeFilters } from '../types/recipe'
+import { libraryPlace } from '../utils/libraryPlace'
 
 function readFilters(params: URLSearchParams): RecipeFilters {
   const category = params.get('category')
@@ -29,6 +31,19 @@ export function LibraryPage() {
   const filters = readFilters(params)
   const recipes = useAsync(() => listRecipes(filters), params.toString())
   const tags = useAsync(listTags, 'tags')
+
+  // Coming back from a recipe, by its "All recipes" link or the Back button, returns to the same spot.
+  const { search, state } = useLocation()
+  const returning = useNavigationType() === 'POP' || Boolean((state as { returning?: boolean } | null)?.returning)
+  const restore = useRef(returning && search === libraryPlace.search ? libraryPlace.scrollY : 0)
+  const ready = Boolean(recipes.data && tags.data)
+
+  // The page only has its full height once the recipes and tags are in.
+  useLayoutEffect(() => {
+    if (!ready || !restore.current) return
+    window.scrollTo({ top: restore.current, behavior: 'instant' })
+    restore.current = 0
+  }, [ready])
 
   const hasFilters = Boolean(filters.search || filters.category || filters.tags.length)
   const update = (next: Partial<RecipeFilters>) => setParams(writeFilters({ ...filters, ...next }), { replace: true })
