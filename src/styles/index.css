@@ -63,6 +63,19 @@
   }
 }
 
+/* Phones: everything sized in rem, text and spacing alike, is an eighth smaller. */
+@media (width < 40rem) {
+  html {
+    font-size: 87.5%;
+  }
+
+  /* iPhones zoom in on a box with smaller text than this. The part name is already larger. */
+  input:not(.text-2xl),
+  textarea {
+    font-size: 16px;
+  }
+}
+
 .confetti {
   position: absolute;
   top: -2rem;
