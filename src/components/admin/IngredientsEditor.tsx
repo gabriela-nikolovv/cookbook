@@ -5,10 +5,10 @@ import { move } from '../../utils/list'
 import { RowControls } from './RowControls'
 import { field, secondary } from './styles'
 
-const columns: { key: 'name' | 'quantity' | 'description'; label: string; width: string }[] = [
-  { key: 'name', label: 'Ingredient', width: 'col-span-2 sm:col-span-5' },
-  { key: 'quantity', label: 'Quantity', width: 'col-span-2 sm:col-span-3' },
-  { key: 'description', label: 'Extra detail', width: 'col-span-2 sm:col-span-4' },
+const columns: { key: 'name' | 'quantity' | 'description'; label: string }[] = [
+  { key: 'name', label: 'Ingredient' },
+  { key: 'quantity', label: 'Quantity' },
+  { key: 'description', label: 'Extra detail' },
 ]
 
 interface Props {
@@ -19,23 +19,24 @@ interface Props {
 export function IngredientsEditor({ items, onChange }: Props) {
   return (
     <div>
-      <ul>
+      <ul className="space-y-3 sm:space-y-1.5">
         {items.map((item, index) => (
-          <li key={item.key} className="border-b border-line py-4 first:pt-0">
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-12">
-              {columns.map(({ key, label, width }) => (
-                <input
-                  key={key}
-                  aria-label={`${label} ${index + 1}`}
-                  placeholder={label}
-                  value={item[key]}
-                  onChange={(event) =>
-                    onChange(items.map((other) => (other === item ? { ...item, [key]: event.target.value } : other)))
-                  }
-                  className={`${field} ${width}`}
-                />
-              ))}
-            </div>
+          <li
+            key={item.key}
+            className="grid grid-cols-[minmax(0,1fr)_7.5rem] items-center gap-1.5 sm:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,4fr)_7.5rem]"
+          >
+            {columns.map(({ key, label }) => (
+              <input
+                key={key}
+                aria-label={`${label} ${index + 1}`}
+                placeholder={label}
+                value={item[key]}
+                onChange={(event) =>
+                  onChange(items.map((other) => (other === item ? { ...item, [key]: event.target.value } : other)))
+                }
+                className={field}
+              />
+            ))}
             <RowControls
               name={`ingredient ${index + 1}`}
               index={index}
