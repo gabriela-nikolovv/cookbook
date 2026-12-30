@@ -22,10 +22,10 @@ export function Block({ block, large }: { block: Exclude<CookingBlock, PartBlock
       const { heading, text, image_path, image_caption } = block.content
       return (
         <div className={large ? '' : 'grid grid-cols-[2.5rem_1fr] sm:grid-cols-[4.5rem_1fr]'}>
-          {!large && <Bullet className={heading ? 'mt-2.5 sm:mt-3' : 'mt-1.5'} />}
+          {!large && <Bullet className={heading ? 'mt-2.5 sm:mt-2' : 'mt-1.5 sm:mt-1'} />}
           <div className="space-y-3">
-            {heading && <h3 className={`${large ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl'} leading-tight font-semibold`}>{heading}</h3>}
-            {text && <p className={`${large ? 'text-xl sm:text-2xl' : 'text-lg'} leading-relaxed whitespace-pre-line`}>{text}</p>}
+            {heading && <h3 className={`${large ? 'text-4xl' : 'text-3xl'} leading-tight font-semibold`}>{heading}</h3>}
+            {text && <p className={`${large ? 'text-xl' : 'text-lg sm:text-base'} leading-relaxed whitespace-pre-line`}>{text}</p>}
             {image_path && <Figure path={image_path} caption={image_caption} />}
           </div>
         </div>
@@ -33,7 +33,7 @@ export function Block({ block, large }: { block: Exclude<CookingBlock, PartBlock
     }
     case 'note':
       return (
-        <aside className={`font-serif text-2xl leading-snug italic ${indent}`}>
+        <aside className={`font-serif text-2xl leading-snug italic sm:text-xl ${indent}`}>
           {block.content.heading && (
             <h3 className="mb-1 font-sans text-sm font-semibold not-italic">{block.content.heading}</h3>
           )}
@@ -46,7 +46,7 @@ export function Block({ block, large }: { block: Exclude<CookingBlock, PartBlock
           <h3 className="font-sans text-sm font-semibold text-terracotta-deep">
             {block.content.heading || 'Important'}
           </h3>
-          <p className={`mt-1 leading-relaxed whitespace-pre-line ${large ? 'text-xl' : ''}`}>{block.content.text}</p>
+          <p className={`mt-1 leading-relaxed whitespace-pre-line ${large ? 'text-xl' : 'sm:text-sm'}`}>{block.content.text}</p>
         </aside>
       )
     case 'image':
@@ -63,7 +63,7 @@ export function CookingBlocks({ blocks }: { blocks: CookingBlock[] }) {
     <div className="max-w-3xl space-y-14">
       {splitParts(blocks).map(({ part, blocks: inPart }) => (
         <div key={part?.id ?? 'start'} className="space-y-10">
-          {part?.content.heading && <h3 className="border-b border-line pb-2 text-4xl text-terracotta-deep">{part.content.heading}</h3>}
+          {part?.content.heading && <h3 className="border-b border-line pb-2 text-4xl text-terracotta-deep sm:text-3xl">{part.content.heading}</h3>}
           {inPart.map((block) => (
             <Block key={block.id} block={block} />
           ))}
