@@ -9,6 +9,7 @@ import { PhotoViewer } from '../components/PhotoViewer'
 import { RecipeNotes } from '../components/RecipeNotes'
 import { ShoppingList } from '../components/ShoppingList'
 import { useAsync } from '../hooks/useAsync'
+import { useFitsScreen } from '../hooks/useFitsScreen'
 import { useLanguage, useText } from '../hooks/useLanguage'
 import { useSession } from '../hooks/useSession'
 import { site } from '../lib/site'
@@ -23,6 +24,8 @@ function RecipeView({ recipe, lang }: { recipe: Recipe; lang: Lang }) {
   const [checked, setChecked] = useState<string[]>([])
   const [cooking, setCooking] = useState<'start' | 'end' | null>(null)
   const [viewing, setViewing] = useState(false)
+  // The list stays in view while cooking only if all of it fits below the menu (5rem).
+  const [column, fits] = useFitsScreen(80)
   const cover = imageUrl(recipe.cover_image_path)
   const toggle = (id: string) =>
     setChecked((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]))
@@ -66,7 +69,7 @@ function RecipeView({ recipe, lang }: { recipe: Recipe; lang: Lang }) {
 
       <div className="mt-16 grid gap-16 lg:mt-24 lg:grid-cols-[4fr_8fr] lg:gap-20">
         {(ingredients.length > 0 || notes) && (
-          <div className="space-y-14 lg:sticky lg:top-8 lg:self-start">
+          <div ref={column} className={`space-y-14 lg:self-start ${fits ? 'lg:sticky lg:top-20' : ''}`}>
             {ingredients.length > 0 && (
               <section aria-labelledby="shopping-list">
                 <h2 id="shopping-list" className="mb-6 text-4xl sm:text-5xl">

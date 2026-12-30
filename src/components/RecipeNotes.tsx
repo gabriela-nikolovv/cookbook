@@ -4,10 +4,10 @@ import { Bullet } from './Bullet'
 export function RecipeNotes({ text }: { text: string }) {
   const lines = text.split('\n').filter((line) => line.trim())
   return (
-    <ul className="space-y-2 border-t border-line pt-4">
+    <ul className="space-y-1.5 border-t border-line pt-4 text-sm">
       {lines.map((line, index) => (
         <li key={index} className="flex items-start gap-4">
-          <Bullet className="mt-1" />
+          <Bullet className="mt-0.5" />
           {line.trim()}
         </li>
       ))}
