@@ -18,7 +18,7 @@ export function ShoppingList({ ingredients, checked, onToggle }: ShoppingListPro
     <ul>
       {items.map(({ id, name, quantity, description }) => (
         <li key={id}>
-          <label className="flex cursor-pointer items-start gap-3 py-1 leading-snug transition-opacity has-checked:line-through has-checked:opacity-60">
+          <label className="flex cursor-pointer items-start gap-3 py-1 text-lg leading-snug sm:text-base transition-opacity has-checked:line-through has-checked:opacity-60">
             <input
               type="checkbox"
               checked={checked.includes(id)}
@@ -28,7 +28,7 @@ export function ShoppingList({ ingredients, checked, onToggle }: ShoppingListPro
             <span>
               {name}
               {quantity && <span className="ml-2 font-semibold">{quantity}</span>}
-              {description && <span className="ml-2 text-sm text-muted">{description}</span>}
+              {description && <span className="ml-2 text-base text-muted sm:text-sm">{description}</span>}
             </span>
           </label>
         </li>
