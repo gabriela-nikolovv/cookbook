@@ -24,8 +24,8 @@ export function Block({ block, large }: { block: Exclude<CookingBlock, PartBlock
         <div className={large ? '' : 'grid grid-cols-[2.5rem_1fr] sm:grid-cols-[4.5rem_1fr]'}>
           {!large && <Bullet className={heading ? 'mt-2.5 sm:mt-2' : 'mt-1.5 sm:mt-1'} />}
           <div className="space-y-3">
-            {heading && <h3 className={`${large ? 'text-4xl' : 'text-3xl'} leading-tight font-semibold`}>{heading}</h3>}
-            {text && <p className={`${large ? 'text-xl' : 'text-lg sm:text-base'} leading-relaxed whitespace-pre-line`}>{text}</p>}
+            {heading && <h3 className={`${large ? 'text-2xl sm:text-3xl' : 'text-3xl'} leading-tight font-semibold`}>{heading}</h3>}
+            {text && <p className={`${large ? 'text-base sm:text-lg' : 'text-lg sm:text-base'} leading-relaxed whitespace-pre-line`}>{text}</p>}
             {image_path && <Figure path={image_path} caption={image_caption} />}
           </div>
         </div>
@@ -33,7 +33,7 @@ export function Block({ block, large }: { block: Exclude<CookingBlock, PartBlock
     }
     case 'note':
       return (
-        <aside className={`font-serif text-2xl leading-snug italic sm:text-xl ${indent}`}>
+        <aside className={`font-serif leading-snug italic ${large ? 'text-xl' : 'text-2xl sm:text-xl'} ${indent}`}>
           {block.content.heading && (
             <h3 className="mb-1 font-sans text-sm font-semibold not-italic">{block.content.heading}</h3>
           )}
@@ -46,7 +46,7 @@ export function Block({ block, large }: { block: Exclude<CookingBlock, PartBlock
           <h3 className="font-sans text-sm font-semibold text-terracotta-deep">
             {block.content.heading || 'Important'}
           </h3>
-          <p className={`mt-1 leading-relaxed whitespace-pre-line ${large ? 'text-xl' : 'sm:text-sm'}`}>{block.content.text}</p>
+          <p className={`mt-1 leading-relaxed whitespace-pre-line ${large ? '' : 'sm:text-sm'}`}>{block.content.text}</p>
         </aside>
       )
     case 'image':

@@ -114,7 +114,7 @@ export function CookingMode({ title, blocks, shoppingList, onClose, finished }: 
             </div>
           ) : (
             <div aria-live="polite" className="space-y-8">
-              {page.part?.content.heading && <p className="font-serif text-3xl text-terracotta-deep">{page.part.content.heading}</p>}
+              {page.part?.content.heading && <p className="font-serif text-2xl text-terracotta-deep">{page.part.content.heading}</p>}
               {page.step.map((block) => (
                 <Block key={block.id} block={block} large />
               ))}
