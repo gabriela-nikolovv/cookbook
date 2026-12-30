@@ -1,5 +1,4 @@
 import { Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
 import type { BlockDraft } from '../../types/recipe'
 import { capitalized } from '../../utils/capitalize'
 import { newBlock } from '../../utils/draft'
@@ -19,10 +18,6 @@ interface Props {
 }
 
 export function BlocksEditor({ blocks, onChange }: Props) {
-  // Optional fields stay out of sight until asked for.
-  const [opened, setOpened] = useState<string[]>([])
-  const open = (id: string) => setOpened((ids) => [...ids, id])
-
   // Photos are prepared in the background, so changes apply to the latest list.
   const set = (key: string, change: Partial<BlockDraft>) =>
     onChange((list) => list.map((block) => (block.key === key ? { ...block, ...change } : block)))
@@ -125,7 +120,6 @@ export function BlocksEditor({ blocks, onChange }: Props) {
           const main = group.find((block) => block.type === 'instruction')
           if (main) number += 1 // only for screen readers
           const name = `Step ${number}`
-          const titled = Boolean(main?.heading) || opened.includes(`${main?.key}:title`)
 
           return (
             <li key={main?.key ?? group[0].key} className="space-y-3 border-b border-line py-4 first:pt-0">
@@ -140,15 +134,13 @@ export function BlocksEditor({ blocks, onChange }: Props) {
                         without(group.map((block) => block.key))
                     })}
                   </div>
-                  {titled && (
-                    <input
-                      aria-label={`${name} title`}
-                      placeholder="Title"
-                      value={main.heading}
-                      onChange={(event) => set(main.key, { heading: capitalized(event, main.heading) })}
-                      className={field}
-                    />
-                  )}
+                  <input
+                    aria-label={`${name} title`}
+                    placeholder="Title (optional)"
+                    value={main.heading}
+                    onChange={(event) => set(main.key, { heading: capitalized(event, main.heading) })}
+                    className={field}
+                  />
                   <textarea
                     aria-label={`${name} text`}
                     placeholder="What do you do in this step?"
@@ -165,11 +157,6 @@ export function BlocksEditor({ blocks, onChange }: Props) {
 
               {main && (
                 <div className="flex flex-wrap items-center gap-1">
-                  {!titled && (
-                    <button type="button" className={extra} onClick={() => open(`${main.key}:title`)}>
-                      <Plus aria-hidden="true" className="size-3.5" /> Title
-                    </button>
-                  )}
                   {(['note', 'warning'] as const).map((type) => (
                     <button key={type} type="button" className={extra} onClick={() => addTo(group[group.length - 1].key, type)}>
                       <Plus aria-hidden="true" className="size-3.5" /> {names[type]}
