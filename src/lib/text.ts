@@ -3,6 +3,10 @@ import type { TagGroup } from '../utils/tagGroups'
 import type { Lang } from '../types/recipe'
 
 const en = {
+  siteName: 'Cookbook',
+  /** For the browser tab. */
+  tabName: 'Cookbook',
+  tagline: 'by Gabi',
   switchLabel: 'Превключи на български',
   home: 'Home',
   recipes: 'Recipes',
@@ -77,6 +81,9 @@ const en = {
 }
 
 const bg: typeof en = {
+  siteName: 'Готвим',
+  tabName: 'Готвим с Габи',
+  tagline: 'с Габи',
   switchLabel: 'Switch to English',
   home: 'Начало',
   recipes: 'Рецепти',

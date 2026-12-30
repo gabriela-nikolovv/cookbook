@@ -12,7 +12,6 @@ import { useAsync } from '../hooks/useAsync'
 import { useFitsScreen } from '../hooks/useFitsScreen'
 import { useLanguage, useText } from '../hooks/useLanguage'
 import { useSession } from '../hooks/useSession'
-import { site } from '../lib/site'
 import { getRecipeBySlug, imageUrl } from '../services/recipes'
 import type { Lang, Recipe } from '../types/recipe'
 import { libraryPlace } from '../utils/libraryPlace'
@@ -34,7 +33,7 @@ function RecipeView({ recipe, lang }: { recipe: Recipe; lang: Lang }) {
 
   return (
     <article>
-      <title>{`${title} | ${site.name}`}</title>
+      <title>{`${title} | ${t.tabName}`}</title>
 
       <header className="grid gap-8 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-14">
         {/* Without a photo there is only the drawn plate, and nothing to enlarge. */}

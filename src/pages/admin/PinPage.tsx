@@ -3,7 +3,6 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { primary } from '../../components/admin/styles'
 import { useText } from '../../hooks/useLanguage'
 import { useSession } from '../../hooks/useSession'
-import { site } from '../../lib/site'
 import { signInWithPin, type PinProblem } from '../../services/auth'
 
 export function PinPage() {
@@ -31,7 +30,7 @@ export function PinPage() {
 
   return (
     <div className="page flex max-w-md flex-col items-center py-20 text-center">
-      <title>{`${t.pin} | ${site.name}`}</title>
+      <title>{`${t.pin} | ${t.tabName}`}</title>
       <h1 className="text-5xl">{t.pin}</h1>
       <form
         className="mt-8 flex flex-col items-center gap-5"

@@ -4,7 +4,6 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Glitter } from '../components/Glitter'
 import { LanguageButton } from '../components/LanguageButton'
 import { useText } from '../hooks/useLanguage'
-import { site } from '../lib/site'
 
 const navLink = 'border-b border-transparent py-1.5 transition-colors hover:border-espresso aria-[current=page]:border-espresso'
 
@@ -26,7 +25,7 @@ export function PublicLayout() {
             <LanguageButton />
           ) : (
             <Link to="/" className="font-script text-3xl leading-none whitespace-nowrap sm:text-4xl">
-              {site.name}
+              {t.siteName}
             </Link>
           )}
           <nav aria-label={t.mainNav} className="flex items-center gap-3.5 text-sm font-medium sm:gap-8 sm:text-base">

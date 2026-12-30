@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useText } from '../hooks/useLanguage'
-import { heroPhotos, site } from '../lib/site'
+import { heroPhotos } from '../lib/site'
 
 const choice =
   'flex flex-1 items-center py-4 [text-shadow:0_0_6px_var(--color-cream),0_0_14px_var(--color-cream)] font-semibold tracking-[0.16em] uppercase transition-colors hover:text-terracotta-deep sm:text-2xl sm:tracking-[0.18em]'
@@ -10,7 +10,7 @@ export function LandingPage() {
 
   return (
     <div className="hero">
-      <title>{`${site.name} ${site.tagline}`}</title>
+      <title>{`${t.siteName} ${t.tagline}`}</title>
 
       {/* Sized like the photo itself, so the title keeps its place in the kitchen on every screen. */}
       <div className="hero-stage">
@@ -27,8 +27,8 @@ export function LandingPage() {
           />
         </picture>
         <h1 className="hero-title">
-          <span className="hero-name block font-script font-normal">{site.name}</span>{' '}
-          <span className="block -mt-[0.35em] text-[0.38em] leading-tight italic">{site.tagline}</span>
+          <span className="hero-name block font-script font-normal">{t.siteName}</span>{' '}
+          <span className="block -mt-[0.35em] text-[0.38em] leading-tight italic">{t.tagline}</span>
         </h1>
       </div>
 

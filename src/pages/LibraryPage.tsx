@@ -5,7 +5,6 @@ import { Message } from '../components/Message'
 import { RecipeCard } from '../components/RecipeCard'
 import { useAsync } from '../hooks/useAsync'
 import { useLanguage, useText } from '../hooks/useLanguage'
-import { site } from '../lib/site'
 import { listRecipes, listTags } from '../services/recipes'
 import type { RecipeFilters } from '../types/recipe'
 import { libraryPlace } from '../utils/libraryPlace'
@@ -62,7 +61,7 @@ export function LibraryPage() {
 
   return (
     <div className="page pt-8 pb-24 sm:pt-14">
-      <title>{`${t.recipes} | ${site.name}`}</title>
+      <title>{`${t.recipes} | ${t.tabName}`}</title>
       <h1 className="mb-8 text-6xl leading-none tracking-tight sm:mb-12 sm:text-8xl">{t.recipes}</h1>
 
       <LibraryFilters filters={filters} tags={tags.data ?? []} onChange={update} />
