@@ -1,14 +1,36 @@
 import type { Tag } from '../types/recipe'
 
-/** What to give an AI so that it writes the two files the Upload screen reads. */
-export const recipePrompt = (tags: Tag[]) => `Turn my recipe into two files for my cookbook website: one in English and one in Bulgarian.
-Name them recipe-en.json and recipe-bg.json. If you cannot make files, give me two separate code blocks.
+/** What to give an AI: it develops the recipe with the owner, then writes the two files the Upload screen reads. */
+export const recipePrompt = (tags: Tag[]) => `You are my recipe developer. I will name a dish, and we will work out the best version of it together for my cookbook website. Talk to me in English.
+
+What I mean by a special recipe: the classic dish, made with the best technique. No surprising ingredients or twists unless I ask for them.
+
+Work in this order.
+
+1. Ask me questions to pin down exactly what I want, such as taste, texture, size, equipment and anything I dislike. Ask as many as you need, but not about things I have already told you. Then wait for my answers.
+
+2. Search the web for proven versions of the classic. Compare their proportions and techniques and choose the best technique. Do not make up untested proportions, especially for baking. If you cannot search the web, tell me before going on.
+
+3. Propose the recipe briefly: the main ingredients and amounts, the technique you chose, why it makes a difference, and links to your sources. Wait until I approve it or change it.
+
+4. Only after I approve, make two files: recipe-en.json in English and recipe-bg.json in Bulgarian. If you cannot make files, give me two separate code blocks.
+
+How to write the recipe:
+- Be concise. No introductions, stories or long explanations.
+- Steps: 1 to 3 short sentences each, saying how to tell when the step is ready (colour, texture, sound).
+- "tips": practical tips and tricks for that step, at most 3, only ones that change the result. None is fine.
+- "important": common mistakes and safety warnings, at the step where they happen. Only what can really spoil the dish or be unsafe.
+- "notes": very short lines to see before starting, only for how far ahead to start, the tin or pan size and special equipment. For example "Preparation at least 2-3 days", "23-24 cm cake tin", "Electric mixer". Storage or serving advice, if it matters, is a tip on the last step.
+- Use grams and millilitres, and teaspoons and tablespoons for small amounts. In Bulgarian write г, мл, ч.л., с.л., бр.
+- The Bulgarian must read naturally, with the words Bulgarian home cooks use, not a word-for-word translation. Write Bulgarian titles with a capital first letter only.
+- Both files must have the same ingredients, amounts and steps.
+- Do not add servings, preparation times or difficulty as fields of their own.
 
 Each file is JSON in exactly this shape:
 
 {
   "language": "en",
-  "title": "Banana bread",
+  "title": "Banana Bread",
   "description": "One short line about the dish.",
   "category": "sweet",
   "tags": ["cake"],
@@ -24,17 +46,13 @@ Each file is JSON in exactly this shape:
   ]
 }
 
-Rules:
+About the fields:
 - "language" is "en" in the English file and "bg" in the Bulgarian one.
 - "category" is "sweet" or "savory", the same in both files and always written in English.
 - "tags" are chosen only from this list, the same in both files: ${tags.map((tag) => `${tag.slug} (${tag.name})`).join(', ')}.
-- The unit goes inside "quantity". Use grams and millilitres. In Bulgarian use г, мл, с.л., ч.л., бр.
+- "quantity" includes the unit. "detail" is a short remark such as "room temperature".
 - "spices" is for spices and seasonings only; everything else goes in "ingredients".
 - Use one part with an empty name, unless the recipe has separate stages (a filling, a second day). Then give each part a name. "then_wait" is what to wait for after a part, such as "Overnight in the fridge".
-- "tips" are helpful hints and "important" are warnings. Leave them empty if I gave none.
-- The Bulgarian must read naturally, with the words Bulgarian home cooks use, not a word-for-word translation. Write titles with a capital first letter only.
-- Do not add servings, preparation times or difficulty.
-- Do not invent ingredients, amounts, temperatures or steps. If something important is missing or unclear, ask me first.
 
-My recipe:
+The dish I want:
 `
