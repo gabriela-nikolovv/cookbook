@@ -11,6 +11,7 @@ export function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
     <Link
       to={`/recipes/${recipe.slug}`}
       onClick={() => Object.assign(libraryPlace, { search, scrollY: window.scrollY })}
+      aria-label={recipe.title ? undefined : 'Untitled recipe'}
       className="group block"
     >
       <div className="aspect-4/5 overflow-hidden rounded-2xl">
@@ -20,9 +21,11 @@ export function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
           className="size-full transition-transform duration-700 ease-out group-hover:scale-[1.03]"
         />
       </div>
-      <h2 className="mt-4 text-2xl leading-tight transition-colors group-hover:text-terracotta-deep sm:text-[1.75rem]">
-        {recipe.title}
-      </h2>
+      {recipe.title && (
+        <h2 className="mt-4 text-2xl leading-tight transition-colors group-hover:text-terracotta-deep sm:text-[1.75rem]">
+          {recipe.title}
+        </h2>
+      )}
       {recipe.description && <p className="mt-1.5 line-clamp-2 text-sm text-muted">{recipe.description}</p>}
     </Link>
   )

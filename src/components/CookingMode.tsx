@@ -79,10 +79,10 @@ export function CookingMode({ title, blocks, shoppingList, onClose }: CookingMod
         </div>
 
         {/* Jump straight to a part, for recipes made over several days. */}
-        {parts.some(({ part }) => part) && (
+        {parts.some(({ part }) => part?.content.heading) && (
           <div role="group" aria-label="Parts" className="flex shrink-0 gap-2 overflow-x-auto pt-3">
             {parts.map(({ part }) =>
-              part ? (
+              part?.content.heading ? (
                 <button
                   key={part.id}
                   type="button"
@@ -102,7 +102,7 @@ export function CookingMode({ title, blocks, shoppingList, onClose }: CookingMod
             shoppingList
           ) : (
             <div aria-live="polite" className="space-y-8">
-              {page.part && <p className="font-serif text-3xl text-terracotta-deep">{page.part.content.heading}</p>}
+              {page.part?.content.heading && <p className="font-serif text-3xl text-terracotta-deep">{page.part.content.heading}</p>}
               {page.step.map((block) => (
                 <Block key={block.id} block={block} large />
               ))}

@@ -25,7 +25,7 @@ export function Block({ block, large }: { block: Exclude<CookingBlock, PartBlock
           {!large && <Bullet className={heading ? 'mt-2.5 sm:mt-3' : 'mt-1.5'} />}
           <div className="space-y-3">
             {heading && <h3 className={`${large ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl'} leading-tight font-semibold`}>{heading}</h3>}
-            <p className={`${large ? 'text-xl sm:text-2xl' : 'text-lg'} leading-relaxed whitespace-pre-line`}>{text}</p>
+            {text && <p className={`${large ? 'text-xl sm:text-2xl' : 'text-lg'} leading-relaxed whitespace-pre-line`}>{text}</p>}
             {image_path && <Figure path={image_path} caption={image_caption} />}
           </div>
         </div>
@@ -63,7 +63,7 @@ export function CookingBlocks({ blocks }: { blocks: CookingBlock[] }) {
     <div className="max-w-3xl space-y-14">
       {splitParts(blocks).map(({ part, blocks: inPart }) => (
         <div key={part?.id ?? 'start'} className="space-y-10">
-          {part && <h3 className="border-b border-line pb-2 text-4xl text-terracotta-deep">{part.content.heading}</h3>}
+          {part?.content.heading && <h3 className="border-b border-line pb-2 text-4xl text-terracotta-deep">{part.content.heading}</h3>}
           {inPart.map((block) => (
             <Block key={block.id} block={block} />
           ))}

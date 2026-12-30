@@ -68,8 +68,7 @@ function RecipeForm({ recipe }: { recipe: Recipe | null }) {
     const problem = findProblem(draft)
     setError(problem ?? '')
     if (problem) {
-      // Show the tab with the problem: it is in Cooking if all is well without the blocks.
-      open(findProblem({ ...draft, blocks: [] }) ? 'Recipe' : 'Cooking')
+      open('Recipe')
       return
     }
     setSaving(true)

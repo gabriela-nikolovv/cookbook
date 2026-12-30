@@ -62,21 +62,11 @@ export function toDraft(recipe: Recipe): RecipeDraft {
 const hasText = (...values: string[]) => values.some((value) => value.trim())
 export const usedIngredients = (draft: RecipeDraft) =>
   draft.ingredients.filter((i) => hasText(i.name, i.quantity, i.description))
-/** Blocks left completely empty are not saved. */
+/** Blocks left completely empty are not saved, nor is a photo block without its photo. */
 export const usedBlocks = (draft: RecipeDraft) =>
-  draft.blocks.filter((b) => b.photo || hasText(b.heading, b.text, b.caption))
+  draft.blocks.filter((b) => (b.type === 'image' ? b.photo : b.photo || hasText(b.heading, b.text, b.caption)))
 
-/** Returns the first problem, or null when the draft can be saved. */
+/** Returns the first problem, or null when the draft can be saved. No text is ever required. */
 export function findProblem(draft: RecipeDraft): string | null {
-  if (!draft.title.trim()) return 'Give the recipe a title.'
-  if (!draft.category) return 'Choose Sweet or Savory.'
-  if (usedIngredients(draft).some((i) => !i.name.trim())) return 'Every ingredient needs a name.'
-  for (const block of usedBlocks(draft)) {
-    if (block.type === 'part') {
-      if (!block.heading.trim()) return 'Every part needs a name.'
-    } else if (block.type === 'image') {
-      if (!block.photo) return 'Every photo block needs a photo.'
-    } else if (!block.text.trim()) return 'Every step, tip and important note needs some text.'
-  }
-  return null
+  return draft.category ? null : 'Choose Sweet or Savory.'
 }

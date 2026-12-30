@@ -20,7 +20,7 @@ export function ShoppingList({ ingredients, checked, onToggle }: ShoppingListPro
               className="mt-0.5 size-5 shrink-0 accent-terracotta-deep" />
             <span>
               {name}
-              {quantity && <span className="ml-3 font-semibold">{quantity}</span>}
+              {quantity && <span className={`font-semibold ${name ? 'ml-3' : ''}`}>{quantity}</span>}
               {description && <span className="block text-sm text-muted">{description}</span>}
             </span>
           </label>

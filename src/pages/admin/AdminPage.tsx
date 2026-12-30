@@ -71,25 +71,25 @@ export function AdminPage() {
         {recipes.data?.map((recipe) => (
           <li key={recipe.id} className="flex items-center gap-3 border-b border-line py-3">
             <Link to={`/recipes/${recipe.slug}`} className="min-w-0 flex-1 hover:text-terracotta-deep">
-              <span className="block truncate font-serif text-2xl">{recipe.title}</span>
+              <span className="block truncate font-serif text-2xl">{recipe.title || 'Untitled recipe'}</span>
               <span className="text-sm text-muted">
                 {categoryLabel[recipe.category]}, {recipe.status === 'draft' ? 'draft' : 'published'}
               </span>
             </Link>
             <Link to={`/admin/recipes/${recipe.id}/edit`} className={icon}>
               <Pencil aria-hidden="true" className="size-4" />
-              <span className="sr-only">Edit {recipe.title}</span>
+              <span className="sr-only">Edit {recipe.title || 'Untitled recipe'}</span>
             </Link>
             <button
               type="button"
               className={icon}
               onClick={() => {
-                if (window.confirm(`Delete "${recipe.title}" and its photos? This cannot be undone.`))
+                if (window.confirm(`Delete "${recipe.title || 'Untitled recipe'}" and its photos? This cannot be undone.`))
                   run(async () => (await deleteRecipe(recipe.id), reload()))
               }}
             >
               <Trash2 aria-hidden="true" className="size-4" />
-              <span className="sr-only">Delete {recipe.title}</span>
+              <span className="sr-only">Delete {recipe.title || 'Untitled recipe'}</span>
             </button>
           </li>
         ))}

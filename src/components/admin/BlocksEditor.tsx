@@ -32,7 +32,7 @@ export function BlocksEditor({ blocks, onChange }: Props) {
     block.photo && (
       <input
         aria-label={`${name} caption`}
-        placeholder="Caption (optional)"
+        placeholder="Caption"
         value={block.caption}
         onChange={(event) => set(block.key, { caption: capitalized(event, block.caption) })}
         className={field}
@@ -108,7 +108,7 @@ export function BlocksEditor({ blocks, onChange }: Props) {
                 </div>
                 <input
                   aria-label={`Wait after ${partName}`}
-                  placeholder="Then wait, e.g. overnight in the fridge (optional)"
+                  placeholder="Then wait, e.g. overnight in the fridge"
                   value={first.text}
                   onChange={(event) => set(first.key, { text: capitalized(event, first.text) })}
                   className={`${field} text-sm`}
@@ -136,7 +136,7 @@ export function BlocksEditor({ blocks, onChange }: Props) {
                   </div>
                   <input
                     aria-label={`${name} title`}
-                    placeholder="Title (optional)"
+                    placeholder="Title"
                     value={main.heading}
                     onChange={(event) => set(main.key, { heading: capitalized(event, main.heading) })}
                     className={field}
