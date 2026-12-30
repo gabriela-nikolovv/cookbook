@@ -1,6 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type { BlockDraft } from '../../types/recipe'
+import { capitalized } from '../../utils/capitalize'
 import { newBlock } from '../../utils/draft'
 import { move } from '../../utils/list'
 import { groupSteps } from '../../utils/steps'
@@ -38,7 +39,7 @@ export function BlocksEditor({ blocks, onChange }: Props) {
         aria-label={`${name} caption`}
         placeholder="Caption (optional)"
         value={block.caption}
-        onChange={(event) => set(block.key, { caption: event.target.value })}
+        onChange={(event) => set(block.key, { caption: capitalized(event, block.caption) })}
         className={field}
       />
     )
@@ -52,7 +53,7 @@ export function BlocksEditor({ blocks, onChange }: Props) {
           <input
             aria-label={`${name} title`}
             value={block.heading}
-            onChange={(event) => set(block.key, { heading: event.target.value })}
+            onChange={(event) => set(block.key, { heading: capitalized(event, block.heading) })}
             className={field}
           />
         )}
@@ -67,7 +68,7 @@ export function BlocksEditor({ blocks, onChange }: Props) {
             placeholder={block.type === 'note' ? 'Your own note' : 'What to watch out for'}
             rows={1}
             value={block.text}
-            onChange={(event) => set(block.key, { text: event.target.value })}
+            onChange={(event) => set(block.key, { text: capitalized(event, block.text) })}
             className={`${field} field-sizing-content text-sm`}
           />
         )}
@@ -104,7 +105,7 @@ export function BlocksEditor({ blocks, onChange }: Props) {
                     aria-label="Part name"
                     placeholder="Part name, e.g. Day 1 · Cream"
                     value={first.heading}
-                    onChange={(event) => set(first.key, { heading: event.target.value })}
+                    onChange={(event) => set(first.key, { heading: capitalized(event, first.heading) })}
                     className={`${field} font-serif text-2xl`}
                   />
                   {/* Removing a part keeps its steps. */}
@@ -114,7 +115,7 @@ export function BlocksEditor({ blocks, onChange }: Props) {
                   aria-label={`Wait after ${partName}`}
                   placeholder="Then wait, e.g. overnight in the fridge (optional)"
                   value={first.text}
-                  onChange={(event) => set(first.key, { text: event.target.value })}
+                  onChange={(event) => set(first.key, { text: capitalized(event, first.text) })}
                   className={`${field} text-sm`}
                 />
               </li>
@@ -144,7 +145,7 @@ export function BlocksEditor({ blocks, onChange }: Props) {
                       aria-label={`${name} title`}
                       placeholder="Title"
                       value={main.heading}
-                      onChange={(event) => set(main.key, { heading: event.target.value })}
+                      onChange={(event) => set(main.key, { heading: capitalized(event, main.heading) })}
                       className={field}
                     />
                   )}
@@ -153,7 +154,7 @@ export function BlocksEditor({ blocks, onChange }: Props) {
                     placeholder="What do you do in this step?"
                     rows={2}
                     value={main.text}
-                    onChange={(event) => set(main.key, { text: event.target.value })}
+                    onChange={(event) => set(main.key, { text: capitalized(event, main.text) })}
                     className={`${field} field-sizing-content`}
                   />
                   {photoFields(main, name)}

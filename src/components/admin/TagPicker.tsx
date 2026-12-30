@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { createTag } from '../../services/admin'
 import { listTags } from '../../services/recipes'
 import type { Tag } from '../../types/recipe'
+import { capitalized } from '../../utils/capitalize'
+import { groupTags } from '../../utils/tagGroups'
 import { field, secondary } from './styles'
 
 interface Props {
@@ -47,17 +49,24 @@ export function TagPicker({ selected, onChange }: Props) {
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2">
-        {tags.map((tag) => (
-          <button
-            key={tag.id}
-            type="button"
-            aria-pressed={selected.includes(tag.id)}
-            onClick={() => toggle(tag.id)}
-            className="min-h-10 rounded-full border border-line px-4 text-sm hover:border-sage aria-pressed:border-espresso aria-pressed:bg-espresso aria-pressed:text-cream"
-          >
-            {tag.name}
-          </button>
+      <div className="space-y-3">
+        {groupTags(tags).map((group) => (
+          <div key={group.title} role="group" aria-label={group.title}>
+            <p aria-hidden="true" className="mb-1.5 text-sm text-muted">{group.title}</p>
+            <div className="flex flex-wrap gap-2">
+              {group.tags.map((tag) => (
+                <button
+                  key={tag.id}
+                  type="button"
+                  aria-pressed={selected.includes(tag.id)}
+                  onClick={() => toggle(tag.id)}
+                  className="min-h-10 rounded-full border border-line px-4 text-sm hover:border-sage aria-pressed:border-espresso aria-pressed:bg-espresso aria-pressed:text-cream"
+                >
+                  {tag.name}
+                </button>
+              ))}
+            </div>
+          </div>
         ))}
       </div>
       <div className="mt-3 flex max-w-sm gap-2">
@@ -65,7 +74,7 @@ export function TagPicker({ selected, onChange }: Props) {
           aria-label="New tag"
           placeholder="New tag"
           value={name}
-          onChange={(event) => setName(event.target.value)}
+          onChange={(event) => setName(capitalized(event, name))}
           onKeyDown={(event) => {
             if (event.key !== 'Enter') return
             event.preventDefault()

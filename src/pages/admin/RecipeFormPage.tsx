@@ -11,6 +11,7 @@ import { site } from '../../lib/site'
 import { saveRecipe } from '../../services/admin'
 import { getRecipeById } from '../../services/recipes'
 import type { Recipe, RecipeDraft, RecipeStatus } from '../../types/recipe'
+import { capitalized } from '../../utils/capitalize'
 import { emptyDraft, findProblem, toDraft } from '../../utils/draft'
 import { categoryLabel } from '../../utils/format'
 
@@ -109,11 +110,11 @@ function RecipeForm({ recipe }: { recipe: Recipe | null }) {
             <div className="space-y-5">
               <label className="block">
                 <span className={label}>Title</span>
-                <input value={draft.title} onChange={(e) => change('title', e.target.value)} className={field} />
+                <input value={draft.title} onChange={(e) => change('title', capitalized(e, draft.title, 'words'))} className={field} />
               </label>
               <label className="block">
                 <span className={label}>Description</span>
-                <input value={draft.description} onChange={(e) => change('description', e.target.value)} className={field} />
+                <input value={draft.description} onChange={(e) => change('description', capitalized(e, draft.description, 'words'))} className={field} />
               </label>
               <fieldset>
                 <legend className={label}>Category</legend>
@@ -151,7 +152,7 @@ function RecipeForm({ recipe }: { recipe: Recipe | null }) {
                 placeholder="One per line, e.g. 25 cm baking tray"
                 rows={2}
                 value={draft.notes}
-                onChange={(e) => change('notes', e.target.value)}
+                onChange={(e) => change('notes', capitalized(e, draft.notes))}
                 className={`${field} field-sizing-content`}
               />
             </Section>

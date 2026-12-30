@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react'
 import type { IngredientDraft } from '../../types/recipe'
+import { capitalized } from '../../utils/capitalize'
 import { newIngredient } from '../../utils/draft'
 import { move } from '../../utils/list'
 import { RowControls } from './RowControls'
@@ -31,9 +32,11 @@ export function IngredientsEditor({ items, onChange }: Props) {
                 aria-label={`${label} ${index + 1}`}
                 placeholder={label}
                 value={item[key]}
-                onChange={(event) =>
-                  onChange(items.map((other) => (other === item ? { ...item, [key]: event.target.value } : other)))
-                }
+                onChange={(event) => {
+                  // Quantities stay as typed: "g" and "ml" are not sentences.
+                  const value = key === 'quantity' ? event.target.value : capitalized(event, item[key])
+                  onChange(items.map((other) => (other === item ? { ...item, [key]: value } : other)))
+                }}
                 className={field}
               />
             ))}
