@@ -2,6 +2,7 @@ import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 import { useText } from '../hooks/useLanguage'
 import type { Ingredient, Lang } from '../types/recipe'
+import { Editable } from './Editable'
 import { FoldEnd } from './FoldEnd'
 
 interface ShoppingListProps {
@@ -29,9 +30,17 @@ export function ShoppingList({ ingredients, checked, onToggle, lang }: ShoppingL
               className="mt-px size-4.5 shrink-0 accent-terracotta-deep"
             />
             <span>
-              {name}
-              {quantity && <span className="ml-2 font-semibold">{quantity}</span>}
-              {description && <span className="ml-2 text-base text-muted sm:text-sm">{description}</span>}
+              <Editable id={id} field="name" value={name} required />
+              {quantity && (
+                <span className="ml-2 font-semibold">
+                  <Editable id={id} field="quantity" value={quantity} />
+                </span>
+              )}
+              {description && (
+                <span className="ml-2 text-base text-muted sm:text-sm">
+                  <Editable id={id} field="description" value={description} />
+                </span>
+              )}
             </span>
           </label>
         </li>

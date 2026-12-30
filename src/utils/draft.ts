@@ -33,6 +33,23 @@ export const emptyDraft = (): RecipeDraft => ({
   texts: { en: emptyText(), bg: emptyText() },
 })
 
+/**
+ * One wording changed in the preview. `id` is an ingredient's or a block's key, 'notes'
+ * with the line's number as `field`, or empty for the title and description.
+ */
+export function editText(old: TextDraft, id: string, field: string, value: string): TextDraft {
+  if (!id) return { ...old, [field]: value }
+  if (id === 'notes') {
+    // Numbered as shown, without the empty lines. An emptied line goes.
+    const lines = old.notes.split('\n').filter((line) => line.trim())
+    lines[Number(field)] = value
+    return { ...old, notes: lines.filter(Boolean).join('\n') }
+  }
+  const changed = <T extends { key: string }>(items: T[]) =>
+    items.map((item) => (item.key === id ? { ...item, [field]: value } : item))
+  return { ...old, ingredients: changed(old.ingredients), blocks: changed(old.blocks) }
+}
+
 const stored = (path: string | null | undefined): DraftPhoto => (path ? { path } : null)
 const text = (value: string | number | null | undefined) => (value == null ? '' : String(value))
 

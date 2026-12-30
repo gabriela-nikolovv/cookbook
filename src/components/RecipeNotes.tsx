@@ -1,4 +1,5 @@
 import { Bullet } from './Bullet'
+import { Editable } from './Editable'
 
 /** The recipe's own notes, one to a line. */
 export function RecipeNotes({ text }: { text: string }) {
@@ -8,7 +9,9 @@ export function RecipeNotes({ text }: { text: string }) {
       {lines.map((line, index) => (
         <li key={index} className="flex items-start gap-4">
           <Bullet className="mt-0.5" />
-          {line.trim()}
+          <span>
+            <Editable id="notes" field={String(index)} value={line.trim()} />
+          </span>
         </li>
       ))}
     </ul>

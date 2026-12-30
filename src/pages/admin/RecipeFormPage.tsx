@@ -227,6 +227,7 @@ function RecipeForm({ recipe, twoSides }: { recipe: Recipe | null; twoSides: boo
                     return translationPrompt(file, side, side === 'en' ? 'bg' : 'en')
                   }}
                   onFile={(file) => void importFile(side, file)}
+                  onChange={(update) => change('texts', (texts) => ({ ...texts, [side]: update(texts[side]) }))}
                   onEdit={() => show('write', side)}
                 />
               ))}
