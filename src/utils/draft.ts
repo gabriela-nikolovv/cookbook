@@ -1,4 +1,5 @@
 import type { BlockDraft, DraftPhoto, IngredientDraft, Recipe, RecipeDraft } from '../types/recipe'
+import { joinSections, splitSections } from './steps'
 
 export const newKey = () => crypto.randomUUID()
 
@@ -62,9 +63,19 @@ export function toDraft(recipe: Recipe): RecipeDraft {
 const hasText = (...values: string[]) => values.some((value) => value.trim())
 export const usedIngredients = (draft: RecipeDraft) =>
   draft.ingredients.filter((i) => hasText(i.name, i.quantity, i.description))
-/** Blocks left completely empty are not saved, nor is a photo block without its photo. */
+const filled = (b: BlockDraft) => (b.type === 'image' ? Boolean(b.photo) : Boolean(b.photo) || hasText(b.heading, b.text, b.caption))
+
+/**
+ * Blocks left completely empty are not saved, nor is a photo block without its photo.
+ * A part without a name stays while it has steps, so they are not moved into the part above.
+ */
 export const usedBlocks = (draft: RecipeDraft) =>
-  draft.blocks.filter((b) => (b.type === 'image' ? b.photo : b.photo || hasText(b.heading, b.text, b.caption)))
+  joinSections(
+    splitSections(draft.blocks).map(({ part, blocks }) => {
+      const used = blocks.filter(filled)
+      return { part: part && (used.length || filled(part)) ? part : undefined, blocks: used }
+    }),
+  )
 
 /** Returns the first problem, or null when the draft can be saved. Cooking text is never required. */
 export function findProblem(draft: RecipeDraft): string | null {

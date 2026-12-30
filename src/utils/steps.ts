@@ -25,15 +25,29 @@ export function groupSteps<T extends Typed>(blocks: T[]): T[][] {
   return steps
 }
 
-/** The recipe cut at its part headings. Blocks before the first heading have no part. */
-export function splitParts(blocks: CookingBlock[]) {
-  const parts: { part?: Extract<CookingBlock, { type: 'part' }>; blocks: Exclude<CookingBlock, { type: 'part' }>[] }[] = []
+export interface Section<T> {
+  part?: T
+  blocks: T[]
+}
+
+/** The blocks cut at their part headings. Blocks before the first heading have no part. */
+export function splitSections<T extends Typed>(blocks: T[]): Section<T>[] {
+  const sections: Section<T>[] = []
   for (const block of blocks) {
-    if (block.type === 'part') parts.push({ part: block, blocks: [] })
+    if (block.type === 'part') sections.push({ part: block, blocks: [] })
     else {
-      if (!parts.length) parts.push({ blocks: [] })
-      parts[parts.length - 1].blocks.push(block)
+      if (!sections.length) sections.push({ blocks: [] })
+      sections[sections.length - 1].blocks.push(block)
     }
   }
-  return parts
+  return sections
 }
+
+export const joinSections = <T,>(sections: Section<T>[]): T[] =>
+  sections.flatMap(({ part, blocks }) => (part ? [part, ...blocks] : blocks))
+
+export const splitParts = (blocks: CookingBlock[]) =>
+  splitSections(blocks) as {
+    part?: Extract<CookingBlock, { type: 'part' }>
+    blocks: Exclude<CookingBlock, { type: 'part' }>[]
+  }[]
