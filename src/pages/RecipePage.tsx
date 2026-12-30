@@ -5,6 +5,7 @@ import { CookingBlocks } from '../components/CookingBlocks'
 import { CookingMode } from '../components/CookingMode'
 import { Message } from '../components/Message'
 import { Photo } from '../components/Photo'
+import { PhotoArrows } from '../components/PhotoArrows'
 import { PhotoViewer } from '../components/PhotoViewer'
 import { RecipeNotes } from '../components/RecipeNotes'
 import { ShoppingList } from '../components/ShoppingList'
@@ -12,6 +13,7 @@ import { useAsync } from '../hooks/useAsync'
 import { useFitsScreen } from '../hooks/useFitsScreen'
 import { useLanguage, useText } from '../hooks/useLanguage'
 import { useSession } from '../hooks/useSession'
+import { useSwipe } from '../hooks/useSwipe'
 import { getRecipeBySlug, imageUrl } from '../services/recipes'
 import type { Lang, Recipe } from '../types/recipe'
 import { libraryPlace } from '../utils/libraryPlace'
@@ -25,7 +27,13 @@ function RecipeView({ recipe, lang }: { recipe: Recipe; lang: Lang }) {
   const [viewing, setViewing] = useState(false)
   // The list stays in view while cooking only if all of it fits below the menu (5rem).
   const [column, fits] = useFitsScreen(80)
-  const cover = imageUrl(recipe.cover_image_path)
+  // The cover first, then the extra photos. Without a cover there are none to show.
+  const photos = recipe.cover_image_path ? [recipe.cover_image_path, ...(recipe.gallery ?? [])] : []
+  const [shown, setShown] = useState(0)
+  const step = (by: 1 | -1) => setShown((index) => (index + by + photos.length) % photos.length)
+  const many = photos.length > 1 ? step : undefined
+  const swipe = useSwipe((by) => many?.(by))
+  const photo = imageUrl(photos[shown])
   const toggle = (id: string) =>
     setChecked((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]))
   const shoppingList = <ShoppingList ingredients={ingredients} checked={checked} onToggle={toggle} />
@@ -37,15 +45,18 @@ function RecipeView({ recipe, lang }: { recipe: Recipe; lang: Lang }) {
 
       <header className="grid gap-8 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-14">
         {/* Without a photo there is only the drawn plate, and nothing to enlarge. */}
-        <button
-          type="button"
-          disabled={!cover}
-          onClick={() => setViewing(true)}
-          className="block w-full cursor-zoom-in! rounded-3xl disabled:cursor-auto!"
-        >
-          <Photo src={cover} alt={title} priority className="aspect-4/3 max-h-[80svh] w-full rounded-3xl" />
-          {cover && <span className="sr-only">{t.viewPhoto}</span>}
-        </button>
+        <div className="relative touch-pan-y" {...swipe}>
+          <button
+            type="button"
+            disabled={!photo}
+            onClick={() => setViewing(true)}
+            className="block w-full cursor-zoom-in! rounded-3xl disabled:cursor-auto!"
+          >
+            <Photo src={photo} alt={title} priority className="aspect-4/3 max-h-[80svh] w-full rounded-3xl" />
+            {photo && <span className="sr-only">{t.viewPhoto}</span>}
+          </button>
+          {many && <PhotoArrows onStep={many} />}
+        </div>
         <div>
           <h1 className="text-5xl leading-[0.95] tracking-tight sm:text-7xl xl:text-8xl">{title}</h1>
           {description && <p className="mt-5 max-w-lg text-lg leading-relaxed">{description}</p>}
@@ -112,7 +123,7 @@ function RecipeView({ recipe, lang }: { recipe: Recipe; lang: Lang }) {
           </section>
         )}
       </div>
-      {viewing && cover && <PhotoViewer src={cover} alt={title} onClose={() => setViewing(false)} />}
+      {viewing && photo && <PhotoViewer src={photo} alt={title} onStep={many} onClose={() => setViewing(false)} />}
       {cooking && (
         <CookingMode
           title={title}

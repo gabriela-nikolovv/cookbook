@@ -28,6 +28,7 @@ export const emptyDraft = (): RecipeDraft => ({
   category: '',
   status: 'draft',
   cover: null,
+  gallery: [],
   tagIds: [],
   texts: { en: emptyText(), bg: emptyText() },
 })
@@ -68,6 +69,7 @@ export const toDraft = (recipe: Recipe): RecipeDraft => ({
   category: recipe.category,
   status: recipe.status,
   cover: stored(recipe.cover_image_path),
+  gallery: (recipe.gallery ?? []).map((path) => ({ path })),
   tagIds: recipe.tags.map((tag) => tag.id),
   texts: { en: toText(recipe, 'en'), bg: toText(recipe, 'bg') },
 })

@@ -77,6 +77,8 @@ export interface RecipeSummary {
 export interface Recipe extends RecipeSummary {
   notes: string | null
   notes_bg: string | null
+  /** Extra photos, after the cover. */
+  gallery: string[]
   ingredients: Ingredient[]
   cooking_blocks: CookingBlock[]
 }
@@ -122,6 +124,7 @@ export interface RecipeDraft {
   category: Category | ''
   status: RecipeStatus
   cover: DraftPhoto
+  gallery: NonNullable<DraftPhoto>[]
   tagIds: string[]
   texts: Record<Lang, TextDraft>
 }

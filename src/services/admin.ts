@@ -24,6 +24,7 @@ const imagePaths = (recipe: Recipe | null) =>
   recipe
     ? [
         recipe.cover_image_path,
+        ...(recipe.gallery ?? []),
         ...recipe.cooking_blocks.map((block) => (block.content as { image_path?: string }).image_path),
       ].filter((path): path is string => Boolean(path))
     : []
@@ -57,6 +58,8 @@ export async function saveRecipe(draft: RecipeDraft, status: RecipeStatus, befor
 
   try {
     const cover = await place(draft.cover, 'covers')
+    const gallery = []
+    for (const photo of draft.gallery) gallery.push(await place(photo, 'covers'))
     const ingredients = []
     const blocks = []
     for (const language of languages) {
@@ -80,6 +83,7 @@ export async function saveRecipe(draft: RecipeDraft, status: RecipeStatus, befor
         notes_bg: bg.notes,
         category: draft.category,
         cover_image_path: cover,
+        gallery,
         status,
         tag_ids: draft.tagIds,
         ingredients,

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useBlocker, useNavigate, useParams } from 'react-router-dom'
 import { BlocksEditor } from '../../components/admin/BlocksEditor'
+import { GalleryField } from '../../components/admin/GalleryField'
 import { IngredientsEditor } from '../../components/admin/IngredientsEditor'
 import { LanguageSide } from '../../components/admin/LanguageSide'
 import { PhotoField } from '../../components/admin/PhotoField'
@@ -185,7 +186,14 @@ function RecipeForm({ recipe, twoSides }: { recipe: Recipe | null; twoSides: boo
       <TagPicker selected={draft.tagIds} onChange={(update) => change('tagIds', update)} />
     </div>
   )
-  const coverField = <PhotoField name="cover" photo={draft.cover} onChange={(photo) => change('cover', photo)} />
+  const coverField = (
+    <>
+      <PhotoField name="cover" photo={draft.cover} onChange={(photo) => change('cover', photo)} />
+      {(draft.cover || draft.gallery.length > 0) && (
+        <GalleryField photos={draft.gallery} onChange={(update) => change('gallery', update)} />
+      )}
+    </>
+  )
 
   return (
     <form className={`mx-auto pt-8 ${view === 'write' ? 'max-w-4xl' : ''}`} onSubmit={(event) => event.preventDefault()}>
@@ -201,7 +209,7 @@ function RecipeForm({ recipe, twoSides }: { recipe: Recipe | null; twoSides: boo
                 {tagPicker}
               </div>
               <div>
-                <span className={label}>Cover photo</span>
+                <span className={label}>Photos</span>
                 {coverField}
               </div>
             </div>
@@ -278,7 +286,7 @@ function RecipeForm({ recipe, twoSides }: { recipe: Recipe | null; twoSides: boo
                   </div>
                 </Section>
 
-                <Section title="Cover photo">{coverField}</Section>
+                <Section title="Photos">{coverField}</Section>
                 <Section title="Shopping list">
                   <IngredientsEditor
                     items={written.ingredients.filter((item) => !item.spice)}
