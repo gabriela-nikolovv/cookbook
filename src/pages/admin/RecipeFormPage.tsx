@@ -201,17 +201,14 @@ function RecipeForm({ recipe, twoSides }: { recipe: Recipe | null; twoSides: boo
       <h1 className="text-5xl">{heading}</h1>
 
       <fieldset disabled={saving} className="min-w-0">
+        {/* The photos belong to the recipe, not to a language, so they come before everything. */}
+        <Section title="Photos">{coverField}</Section>
+
         {view === 'sides' ? (
           <>
-            <div className="mt-8 grid gap-8 lg:grid-cols-2">
-              <div className="space-y-5">
-                {category}
-                {tagPicker}
-              </div>
-              <div>
-                <span className={label}>Photos</span>
-                {coverField}
-              </div>
+            <div className="mt-10 max-w-xl space-y-5">
+              {category}
+              {tagPicker}
             </div>
             <div className="mt-10">
               <PromptPanel tags={tags} />
@@ -223,7 +220,6 @@ function RecipeForm({ recipe, twoSides }: { recipe: Recipe | null; twoSides: boo
                   key={side}
                   lang={side}
                   value={draft.texts[side]}
-                  cover={draft.cover}
                   error={fileErrors[side]}
                   translation={() => {
                     const slugs = tags.filter((tag) => draft.tagIds.includes(tag.id)).map((tag) => tag.slug)
@@ -238,7 +234,7 @@ function RecipeForm({ recipe, twoSides }: { recipe: Recipe | null; twoSides: boo
           </>
         ) : (
           <>
-            <div role="group" aria-label="Language" className="mt-6 flex gap-1 rounded-full bg-beige p-1">
+            <div role="group" aria-label="Language" className="mt-12 flex gap-1 rounded-full bg-beige p-1">
               {languages.map((value) => (
                 <button key={value} type="button" lang={value} aria-pressed={lang === value} onClick={() => setLang(value)} className={segment}>
                   {languageNames[value]}
@@ -286,7 +282,6 @@ function RecipeForm({ recipe, twoSides }: { recipe: Recipe | null; twoSides: boo
                   </div>
                 </Section>
 
-                <Section title="Photos">{coverField}</Section>
                 <Section title="Shopping list">
                   <IngredientsEditor
                     items={written.ingredients.filter((item) => !item.spice)}

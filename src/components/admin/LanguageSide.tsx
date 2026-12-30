@@ -1,11 +1,9 @@
 import { Check, Copy, FileUp, Pencil } from 'lucide-react'
 import { useState } from 'react'
-import { imageUrl } from '../../services/recipes'
 import type { CookingBlock, DraftPhoto, Ingredient, Lang, TextDraft } from '../../types/recipe'
 import { isWritten, usedBlocks, usedIngredients } from '../../utils/draft'
 import { languageNames } from '../../utils/localize'
 import { CookingBlocks } from '../CookingBlocks'
-import { Photo } from '../Photo'
 import { RecipeNotes } from '../RecipeNotes'
 import { ShoppingList } from '../ShoppingList'
 import { useText } from '../../hooks/useLanguage'
@@ -14,7 +12,7 @@ import { field, secondary } from './styles'
 const source = (photo: DraftPhoto) => (photo ? ('url' in photo ? photo.url : photo.path) : undefined)
 
 /** How this language will look on the recipe page. */
-function Preview({ lang, value, cover }: { lang: Lang; value: TextDraft; cover: DraftPhoto }) {
+function Preview({ lang, value }: { lang: Lang; value: TextDraft }) {
   const t = useText(lang)
   const [checked, setChecked] = useState<string[]>([])
   const ingredients: Ingredient[] = usedIngredients(value).map((item, position) => ({
@@ -41,7 +39,6 @@ function Preview({ lang, value, cover }: { lang: Lang; value: TextDraft; cover: 
 
   return (
     <div lang={lang} className="space-y-8 pt-5">
-      {cover && <Photo src={imageUrl(source(cover))} alt="" className="aspect-4/3 w-full rounded-2xl" />}
       <div>
         <h3 className="text-4xl leading-none">{value.title}</h3>
         {value.description && <p className="mt-3 leading-relaxed">{value.description}</p>}
@@ -76,7 +73,6 @@ function Preview({ lang, value, cover }: { lang: Lang; value: TextDraft; cover: 
 interface Props {
   lang: Lang
   value: TextDraft
-  cover: DraftPhoto
   error?: string
   /** The request to translate this side into the other language. */
   translation: () => string
@@ -85,7 +81,7 @@ interface Props {
 }
 
 /** One half of the two-language screen: a place to drop the file, then its preview. */
-export function LanguageSide({ lang, value, cover, error, translation, onFile, onEdit }: Props) {
+export function LanguageSide({ lang, value, error, translation, onFile, onEdit }: Props) {
   const [copied, setCopied] = useState(false)
   // Shown when copying is not allowed, to be copied by hand.
   const [byHand, setByHand] = useState('')
@@ -164,7 +160,7 @@ export function LanguageSide({ lang, value, cover, error, translation, onFile, o
       {error && <p role="alert" className="mt-3 text-sm text-terracotta-deep">{error}</p>}
 
       {written ? (
-        <Preview lang={lang} value={value} cover={cover} />
+        <Preview lang={lang} value={value} />
       ) : (
         <>
           <label className="mt-5 grid min-h-52 cursor-pointer place-content-center justify-items-center gap-3 rounded-2xl border-2 border-dashed border-line bg-beige/45 p-6 text-center transition-colors hover:border-sage focus-within:outline-2">
