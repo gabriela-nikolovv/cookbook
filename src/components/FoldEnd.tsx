@@ -1,7 +1,7 @@
 import { ChevronUp } from 'lucide-react'
 
 /** Hides a long section from its end. The section is marked with data-fold. */
-export function FoldEnd({ name, onHide }: { name: string; onHide: () => void }) {
+export function FoldEnd({ label, onHide }: { label: string; onHide: () => void }) {
   return (
     <button
       type="button"
@@ -13,7 +13,7 @@ export function FoldEnd({ name, onHide }: { name: string; onHide: () => void }) 
         requestAnimationFrame(() => section?.scrollIntoView({ block: 'nearest' }))
       }}
     >
-      <ChevronUp aria-hidden="true" className="size-4" /> Hide {name}
+      <ChevronUp aria-hidden="true" className="size-4" /> {label}
     </button>
   )
 }

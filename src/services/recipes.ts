@@ -1,10 +1,10 @@
 import { supabase } from '../lib/supabase'
-import type { Recipe, RecipeFilters, RecipeSummary, Tag } from '../types/recipe'
+import type { Lang, Recipe, RecipeFilters, RecipeSummary, Tag } from '../types/recipe'
 
 export const IMAGE_BUCKET = 'recipe-images'
 
-const TAGS = 'recipe_tags(tags(id,name,slug))'
-const SUMMARY = `id,title,slug,description,category,cover_image_path,status,created_at,${TAGS}`
+const TAGS = 'recipe_tags(tags(id,name,name_bg,slug))'
+const SUMMARY = `id,slug,title,title_bg,description,description_bg,category,cover_image_path,status,created_at,${TAGS}`
 const FULL = `*,${TAGS},ingredients(*),cooking_blocks(*)`
 
 type Row = Record<string, unknown> & { recipe_tags: { tags: Tag }[] }
@@ -21,9 +21,9 @@ function toRecipe(row: Row): Recipe {
 }
 
 /** Published recipes matching the search, the category and ALL of the tags. */
-export async function listRecipes({ search, category, tags }: RecipeFilters): Promise<RecipeSummary[]> {
+export async function listRecipes({ search, category, tags }: RecipeFilters, lang: Lang): Promise<RecipeSummary[]> {
   const { data, error } = await supabase
-    .rpc('search_recipes', { search, category_filter: category, tag_slugs: tags })
+    .rpc('search_recipes', { search, category_filter: category, tag_slugs: tags, lang })
     .select(SUMMARY)
     .order('created_at', { ascending: false })
   if (error) throw error
@@ -31,10 +31,10 @@ export async function listRecipes({ search, category, tags }: RecipeFilters): Pr
 }
 
 /** Every recipe the current user may see, drafts included for the admin. */
-export async function listAllRecipes(): Promise<(RecipeSummary & Pick<Recipe, 'status'>)[]> {
+export async function listAllRecipes(): Promise<RecipeSummary[]> {
   const { data, error } = await supabase.from('recipes').select(SUMMARY).order('updated_at', { ascending: false })
   if (error) throw error
-  return (data as unknown as Row[]).map((row) => withTags(row) as unknown as Recipe)
+  return (data as unknown as Row[]).map((row) => withTags(row) as unknown as RecipeSummary)
 }
 
 async function findRecipe(column: 'slug' | 'id', value: string): Promise<Recipe | null> {
@@ -58,9 +58,11 @@ export async function listTags(): Promise<Tag[]> {
   const count = new Map(rows.map((tag) => [tag.id, uses(tag.id)]))
   return rows
     .sort((a, b) => count.get(b.id)! - count.get(a.id)! || a.name.localeCompare(b.name))
-    .map(({ id, name, slug }) => ({ id, name, slug }))
+    .map(({ id, name, name_bg, slug }) => ({ id, name, name_bg, slug }))
 }
 
 export function imageUrl(path: string | null | undefined): string | null {
+  // A photo still waiting to be uploaded is shown as it is.
+  if (path?.startsWith('blob:')) return path
   return path ? supabase.storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl : null
 }

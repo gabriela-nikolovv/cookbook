@@ -40,7 +40,7 @@ export function SpicesEditor({ items, onChange }: Props) {
       <div hidden={!open}>
         <IngredientsEditor items={items} onChange={onChange} noun="spice" create={newSpice} />
         <div>
-          <FoldEnd name="spices" onHide={() => setOpen(false)} />
+          <FoldEnd label="Hide spices" onHide={() => setOpen(false)} />
         </div>
       </div>
     </div>

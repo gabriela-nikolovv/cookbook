@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { text } from '../../lib/text'
 import { createTag } from '../../services/admin'
 import { listTags } from '../../services/recipes'
 import type { Tag } from '../../types/recipe'
@@ -14,6 +15,7 @@ interface Props {
 export function TagPicker({ selected, onChange }: Props) {
   const [tags, setTags] = useState<Tag[]>([])
   const [name, setName] = useState('')
+  const [nameBg, setNameBg] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -32,14 +34,16 @@ export function TagPicker({ selected, onChange }: Props) {
     if (existing) {
       if (!selected.includes(existing.id)) toggle(existing.id)
       setName('')
+      setNameBg('')
       return
     }
     setBusy(true)
     try {
-      const tag = await createTag(name)
+      const tag = await createTag(name, nameBg)
       setTags((list) => [...list, tag])
       toggle(tag.id)
       setName('')
+      setNameBg('')
     } catch (problem) {
       setError((problem as Error).message)
     } finally {
@@ -51,8 +55,8 @@ export function TagPicker({ selected, onChange }: Props) {
     <div>
       <div className="space-y-3">
         {groupTags(tags).map((group) => (
-          <div key={group.title} role="group" aria-label={group.title}>
-            <p aria-hidden="true" className="mb-1.5 text-sm text-muted">{group.title}</p>
+          <div key={group.group} role="group" aria-label={text.en.tagGroups[group.group]}>
+            <p aria-hidden="true" className="mb-1.5 text-sm text-muted">{text.en.tagGroups[group.group]}</p>
             <div className="flex flex-wrap gap-2">
               {group.tags.map((tag) => (
                 <button
@@ -69,19 +73,25 @@ export function TagPicker({ selected, onChange }: Props) {
           </div>
         ))}
       </div>
-      <div className="mt-3 flex max-w-sm gap-2">
-        <input
-          aria-label="New tag"
-          placeholder="New tag"
-          value={name}
-          onChange={(event) => setName(capitalized(event, name))}
-          onKeyDown={(event) => {
-            if (event.key !== 'Enter') return
-            event.preventDefault()
-            void add()
-          }}
-          className={field}
-        />
+      <div className="mt-3 flex max-w-lg flex-wrap gap-2 sm:flex-nowrap">
+        {[
+          { label: 'New tag', value: name, set: setName },
+          { label: 'In Bulgarian', value: nameBg, set: setNameBg },
+        ].map(({ label, value, set }) => (
+          <input
+            key={label}
+            aria-label={label}
+            placeholder={label}
+            value={value}
+            onChange={(event) => set(capitalized(event, value))}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter') return
+              event.preventDefault()
+              void add()
+            }}
+            className={field}
+          />
+        ))}
         <button type="button" className={secondary} disabled={busy} onClick={() => void add()}>
           Add
         </button>

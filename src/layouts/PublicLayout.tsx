@@ -2,6 +2,8 @@ import { Plus } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Glitter } from '../components/Glitter'
+import { LanguageButton } from '../components/LanguageButton'
+import { useText } from '../hooks/useLanguage'
 import { site } from '../lib/site'
 
 const navLink = 'border-b border-transparent py-1.5 transition-colors hover:border-espresso aria-[current=page]:border-espresso'
@@ -9,6 +11,7 @@ const navLink = 'border-b border-transparent py-1.5 transition-colors hover:bord
 export function PublicLayout() {
   const { pathname } = useLocation()
   const isHome = pathname === '/'
+  const t = useText()
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -20,23 +23,24 @@ export function PublicLayout() {
         <div className="page flex h-14 items-center justify-between sm:h-16">
           {/* The landing page shows the name as its title. */}
           {isHome ? (
-            <span />
+            <LanguageButton />
           ) : (
             <Link to="/" className="font-script text-3xl leading-none whitespace-nowrap sm:text-4xl">
               {site.name}
             </Link>
           )}
-          <nav aria-label="Main" className="flex items-center gap-5 text-sm font-medium sm:gap-8 sm:text-base">
+          <nav aria-label={t.mainNav} className="flex items-center gap-3.5 text-sm font-medium sm:gap-8 sm:text-base">
             <NavLink to="/" end className={navLink}>
-              Home
+              {t.home}
             </NavLink>
             <NavLink to="/recipes" className={navLink}>
-              <span className="sm:hidden">Recipes</span>
-              <span className="hidden sm:inline">Explore Recipes</span>
+              <span className="sm:hidden">{t.recipes}</span>
+              <span className="hidden sm:inline">{t.exploreRecipes}</span>
             </NavLink>
+            {!isHome && <LanguageButton />}
             <NavLink to="/admin/recipes/new" className="-mr-2 grid size-10 place-items-center hover:text-terracotta-deep">
               <Plus aria-hidden="true" className="size-6" strokeWidth={1.5} />
-              <span className="sr-only">Add a recipe</span>
+              <span className="sr-only">{t.addRecipe}</span>
             </NavLink>
           </nav>
         </div>

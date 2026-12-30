@@ -1,16 +1,19 @@
 import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
-import type { Ingredient } from '../types/recipe'
+import { useText } from '../hooks/useLanguage'
+import type { Ingredient, Lang } from '../types/recipe'
 import { FoldEnd } from './FoldEnd'
 
 interface ShoppingListProps {
   ingredients: Ingredient[]
   checked: string[]
   onToggle: (id: string) => void
+  lang?: Lang
 }
 
 /** Checked items are only remembered while the page is open. */
-export function ShoppingList({ ingredients, checked, onToggle }: ShoppingListProps) {
+export function ShoppingList({ ingredients, checked, onToggle, lang }: ShoppingListProps) {
+  const t = useText(lang)
   const [open, setOpen] = useState(false)
   const spices = ingredients.filter((item) => item.unit === 'spice')
 
@@ -48,12 +51,12 @@ export function ShoppingList({ ingredients, checked, onToggle }: ShoppingListPro
             className="flex min-h-10 items-center gap-2 font-serif text-2xl"
           >
             <ChevronDown aria-hidden="true" className={`size-4 transition-transform ${open ? '' : '-rotate-90'}`} />
-            Spices
+            {t.spices}
           </button>
           {open && (
             <>
               {list(spices)}
-              <FoldEnd name="spices" onHide={() => setOpen(false)} />
+              <FoldEnd label={t.hideSpices} onHide={() => setOpen(false)} />
             </>
           )}
         </div>

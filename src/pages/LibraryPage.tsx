@@ -4,6 +4,7 @@ import { LibraryFilters } from '../components/LibraryFilters'
 import { Message } from '../components/Message'
 import { RecipeCard } from '../components/RecipeCard'
 import { useAsync } from '../hooks/useAsync'
+import { useLanguage, useText } from '../hooks/useLanguage'
 import { site } from '../lib/site'
 import { listRecipes, listTags } from '../services/recipes'
 import type { RecipeFilters } from '../types/recipe'
@@ -29,7 +30,9 @@ function writeFilters({ search, category, tags }: RecipeFilters): URLSearchParam
 export function LibraryPage() {
   const [params, setParams] = useSearchParams()
   const filters = readFilters(params)
-  const recipes = useAsync(() => listRecipes(filters), params.toString())
+  const lang = useLanguage()
+  const t = useText()
+  const recipes = useAsync(() => listRecipes(filters, lang), `${lang}:${params}`)
   const tags = useAsync(listTags, 'tags')
 
   // Coming back from a recipe, by its "All recipes" link or the Back button, returns to the same spot.
@@ -53,33 +56,33 @@ export function LibraryPage() {
       onClick={() => setParams({}, { replace: true })}
       className="py-2 text-espresso underline underline-offset-4 hover:text-terracotta-deep"
     >
-      Clear all filters
+      {t.clearFilters}
     </button>
   )
 
   return (
     <div className="page pt-8 pb-24 sm:pt-14">
-      <title>{`Recipes | ${site.name}`}</title>
-      <h1 className="mb-8 text-6xl leading-none tracking-tight sm:mb-12 sm:text-8xl">Recipes</h1>
+      <title>{`${t.recipes} | ${site.name}`}</title>
+      <h1 className="mb-8 text-6xl leading-none tracking-tight sm:mb-12 sm:text-8xl">{t.recipes}</h1>
 
       <LibraryFilters filters={filters} tags={tags.data ?? []} onChange={update} />
 
       <div className="mt-8 mb-6 flex min-h-10 items-center justify-between border-t border-line pt-4 text-sm text-muted">
         <p aria-live="polite">
-          {recipes.data && `${recipes.data.length} ${recipes.data.length === 1 ? 'recipe' : 'recipes'}`}
+          {recipes.data && t.recipeCount(recipes.data.length)}
         </p>
         {hasFilters && clear}
       </div>
 
       {recipes.failed ? (
-        <Message title="The recipes could not be loaded">Check your connection and refresh the page.</Message>
+        <Message title={t.recipesFailed}>{t.checkConnection}</Message>
       ) : !recipes.data ? (
-        <Message title="Loading recipes" />
+        <Message title={t.loadingRecipes} />
       ) : recipes.data.length === 0 ? (
         hasFilters ? (
-          <Message title="No recipes match">Try removing a tag or searching for something else.</Message>
+          <Message title={t.noMatch}>{t.noMatchHint}</Message>
         ) : (
-          <Message title="No recipes yet" />
+          <Message title={t.noRecipes} />
         )
       ) : (
         <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-7 sm:gap-y-14 lg:grid-cols-3 xl:grid-cols-4">

@@ -9,15 +9,17 @@ import { PhotoViewer } from '../components/PhotoViewer'
 import { RecipeNotes } from '../components/RecipeNotes'
 import { ShoppingList } from '../components/ShoppingList'
 import { useAsync } from '../hooks/useAsync'
+import { useLanguage, useText } from '../hooks/useLanguage'
 import { useSession } from '../hooks/useSession'
 import { site } from '../lib/site'
 import { getRecipeBySlug, imageUrl } from '../services/recipes'
-import type { Recipe } from '../types/recipe'
-import { categoryLabel } from '../utils/format'
+import type { Lang, Recipe } from '../types/recipe'
 import { libraryPlace } from '../utils/libraryPlace'
+import { inLanguage, tagName, titleIn } from '../utils/localize'
 
-function RecipeView({ recipe }: { recipe: Recipe }) {
-  const { ingredients, cooking_blocks: blocks } = recipe
+function RecipeView({ recipe, lang }: { recipe: Recipe; lang: Lang }) {
+  const t = useText()
+  const { title, description, notes: noteText, ingredients, blocks } = inLanguage(recipe, lang)
   const [checked, setChecked] = useState<string[]>([])
   const [cooking, setCooking] = useState<'start' | 'end' | null>(null)
   const [viewing, setViewing] = useState(false)
@@ -25,11 +27,11 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
   const toggle = (id: string) =>
     setChecked((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]))
   const shoppingList = <ShoppingList ingredients={ingredients} checked={checked} onToggle={toggle} />
-  const notes = recipe.notes && <RecipeNotes text={recipe.notes} />
+  const notes = noteText && <RecipeNotes text={noteText} />
 
   return (
     <article>
-      <title>{`${recipe.title} | ${site.name}`}</title>
+      <title>{`${title} | ${site.name}`}</title>
 
       <header className="grid gap-8 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-14">
         {/* Without a photo there is only the drawn plate, and nothing to enlarge. */}
@@ -39,22 +41,22 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
           onClick={() => setViewing(true)}
           className="block w-full cursor-zoom-in! rounded-3xl disabled:cursor-auto!"
         >
-          <Photo src={cover} alt={recipe.title} priority className="aspect-4/3 max-h-[80svh] w-full rounded-3xl" />
-          {cover && <span className="sr-only">View the photo full screen</span>}
+          <Photo src={cover} alt={title} priority className="aspect-4/3 max-h-[80svh] w-full rounded-3xl" />
+          {cover && <span className="sr-only">{t.viewPhoto}</span>}
         </button>
         <div>
-          <h1 className="text-5xl leading-[0.95] tracking-tight sm:text-7xl xl:text-8xl">{recipe.title}</h1>
-          {recipe.description && <p className="mt-5 max-w-lg text-lg leading-relaxed">{recipe.description}</p>}
+          <h1 className="text-5xl leading-[0.95] tracking-tight sm:text-7xl xl:text-8xl">{title}</h1>
+          {description && <p className="mt-5 max-w-lg text-lg leading-relaxed">{description}</p>}
           <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-terracotta-deep">
             <li>
               <Link to={`/recipes?category=${recipe.category}`} className="inline-block py-1 underline-offset-4 hover:underline">
-                {categoryLabel[recipe.category]}
+                {t[recipe.category]}
               </Link>
             </li>
-            {recipe.tags.map((tag) => (
+            {recipe.tags.filter((tag) => tagName(tag, lang)).map((tag) => (
               <li key={tag.id}>
                 <Link to={`/recipes?tag=${tag.slug}`} className="inline-block py-1 underline-offset-4 hover:underline">
-                  {tag.name}
+                  {tagName(tag, lang)}
                 </Link>
               </li>
             ))}
@@ -68,7 +70,7 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
             {ingredients.length > 0 && (
               <section aria-labelledby="shopping-list">
                 <h2 id="shopping-list" className="mb-6 text-4xl sm:text-5xl">
-                  Shopping List
+                  {t.shoppingList}
                 </h2>
                 {shoppingList}
               </section>
@@ -76,7 +78,7 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
             {notes && (
               <section aria-labelledby="notes">
                 <h2 id="notes" className="mb-6 text-4xl sm:text-5xl">
-                  Notes
+                  {t.notes}
                 </h2>
                 {notes}
               </section>
@@ -87,14 +89,14 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
           <section aria-labelledby="cooking">
             <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
               <h2 id="cooking" className="text-4xl sm:text-5xl">
-                Cooking
+                {t.cooking}
               </h2>
               <button
                 type="button"
                 onClick={() => setCooking('start')}
                 className="inline-flex min-h-11 items-center gap-2 rounded-full bg-espresso px-6 font-semibold text-cream transition-colors hover:bg-terracotta-deep"
               >
-                <ChefHat aria-hidden="true" className="size-4" /> Cooking mode
+                <ChefHat aria-hidden="true" className="size-4" /> {t.cookingMode}
               </button>
             </div>
             <CookingBlocks blocks={blocks} />
@@ -103,19 +105,19 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
               onClick={() => setCooking('end')}
               className="mt-14 block py-2 font-serif text-5xl text-terracotta-deep italic underline-offset-8 hover:underline"
             >
-              Enjoy!
+              {t.enjoy}
             </button>
           </section>
         )}
       </div>
-      {viewing && cover && <PhotoViewer src={cover} alt={recipe.title} onClose={() => setViewing(false)} />}
+      {viewing && cover && <PhotoViewer src={cover} alt={title} onClose={() => setViewing(false)} />}
       {cooking && (
         <CookingMode
-          title={recipe.title}
+          title={title}
           blocks={blocks}
           shoppingList={
             <div className="space-y-8">
-              {ingredients.length > 0 ? shoppingList : <p>No ingredients listed.</p>}
+              {ingredients.length > 0 ? shoppingList : <p>{t.noIngredients}</p>}
               {notes}
             </div>
           }
@@ -129,6 +131,8 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
 
 export function RecipePage() {
   const { slug = '' } = useParams()
+  const lang = useLanguage()
+  const t = useText()
   const signedIn = useSession()
   const saved = (useLocation().state as { saved?: string } | null)?.saved
   const { data: recipe, loading, failed } = useAsync(() => getRecipeBySlug(slug), slug)
@@ -140,10 +144,10 @@ export function RecipePage() {
         state={{ returning: true }}
         className="mb-5 inline-flex items-center gap-2 py-2 hover:text-terracotta-deep"
       >
-        <ArrowLeft aria-hidden="true" className="size-4" /> All recipes
+        <ArrowLeft aria-hidden="true" className="size-4" /> {t.allRecipes}
       </Link>
       {signedIn && recipe && (
-        <div role="status" className="mb-6 flex flex-wrap items-center gap-x-4 border-y border-line py-2 text-sm">
+        <div role="status" lang="en" className="mb-6 flex flex-wrap items-center gap-x-4 border-y border-line py-2 text-sm">
           <span className="font-semibold">
             {saved ?? (recipe.status === 'draft' ? 'Draft: only you can see this.' : 'Published.')}
           </span>
@@ -153,13 +157,19 @@ export function RecipePage() {
         </div>
       )}
       {loading ? (
-        <Message title="Loading recipe" />
+        <Message title={t.loadingRecipe} />
       ) : failed ? (
-        <Message title="The recipe could not be loaded">Check your connection and refresh the page.</Message>
+        <Message title={t.recipeFailed}>{t.checkConnection}</Message>
+      ) : recipe && titleIn(recipe, lang) ? (
+        // Ticked products belong to one language, so switching starts afresh.
+        <RecipeView key={`${recipe.id}-${lang}`} recipe={recipe} lang={lang} />
       ) : recipe ? (
-        <RecipeView key={recipe.id} recipe={recipe} />
+        <>
+          <Photo src={imageUrl(recipe.cover_image_path)} alt="" priority className="mx-auto aspect-4/3 w-full max-w-2xl rounded-3xl" />
+          <Message title={t.comingSoon}>{t.comingSoonHint}</Message>
+        </>
       ) : (
-        <Message title="Recipe not found">It may have been removed or unpublished.</Message>
+        <Message title={t.recipeMissing}>{t.recipeMissingHint}</Message>
       )}
     </div>
   )

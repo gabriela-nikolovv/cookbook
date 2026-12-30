@@ -9,6 +9,7 @@ import { RecipePage } from './pages/RecipePage'
 const pin = async () => ({ Component: (await import('./pages/admin/PinPage')).PinPage })
 const admin = async () => ({ Component: (await import('./layouts/AdminLayout')).AdminLayout })
 const list = async () => ({ Component: (await import('./pages/admin/AdminPage')).AdminPage })
+const choose = async () => ({ Component: (await import('./pages/admin/NewRecipePage')).NewRecipePage })
 const form = async () => ({ Component: (await import('./pages/admin/RecipeFormPage')).RecipeFormPage })
 
 const router = createHashRouter([
@@ -23,7 +24,8 @@ const router = createHashRouter([
         lazy: admin,
         children: [
           { path: 'admin', lazy: list },
-          { path: 'admin/recipes/new', lazy: form },
+          { path: 'admin/recipes/new', lazy: choose },
+          { path: 'admin/recipes/new/:how', lazy: form },
           { path: 'admin/recipes/:id/edit', lazy: form },
         ],
       },

@@ -1,7 +1,6 @@
 export const site = {
   name: 'Cookbook',
   tagline: 'by Gabi',
-  heroAlt: 'A bright kitchen with bread, pasta and vegetables on the left of the counter, and cakes and pastries on the right.',
 }
 
 const srcSet = (name: string, widths: number[]) =>

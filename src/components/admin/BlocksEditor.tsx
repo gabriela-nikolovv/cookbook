@@ -2,7 +2,7 @@ import { DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { ChevronDown, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import type { BlockDraft } from '../../types/recipe'
+import type { BlockDraft, DraftPhoto } from '../../types/recipe'
 import { capitalized } from '../../utils/capitalize'
 import { newBlock } from '../../utils/draft'
 import { moveExtra, movePart, moveStep, stepKey } from '../../utils/reorder'
@@ -20,9 +20,11 @@ const extra = 'inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-
 interface Props {
   blocks: BlockDraft[]
   onChange: (update: (blocks: BlockDraft[]) => BlockDraft[]) => void
+  /** The other language's step photos, in step order, so they need not be chosen twice. */
+  borrow: { from: string; photos: DraftPhoto[] }
 }
 
-export function BlocksEditor({ blocks, onChange }: Props) {
+export function BlocksEditor({ blocks, onChange, borrow }: Props) {
   // Photos are prepared in the background, so changes apply to the latest list.
   const set = (key: string, change: Partial<BlockDraft>) =>
     onChange((list) => list.map((block) => (block.key === key ? { ...block, ...change } : block)))
@@ -148,6 +150,7 @@ export function BlocksEditor({ blocks, onChange }: Props) {
               const key = stepKey(group)
               const name = `Step ${numbers.get(key)}`
               const extras = group.filter((block) => block !== main)
+              const borrowed = main && !main.photo ? borrow.photos[numbers.get(key)! - 1] : null
 
               return (
                 <Sortable
@@ -214,6 +217,11 @@ export function BlocksEditor({ blocks, onChange }: Props) {
                             </button>
                           ))}
                           <PhotoField name="photo" photo={main.photo} onChange={(photo) => set(main.key, { photo })} />
+                          {borrowed && (
+                            <button type="button" className={extra} onClick={() => set(main.key, { photo: borrowed })}>
+                              Use the {borrow.from} photo
+                            </button>
+                          )}
                         </div>
                       )}
                     </>
@@ -300,7 +308,7 @@ export function BlocksEditor({ blocks, onChange }: Props) {
                             className={`${field} text-sm`}
                           />
                         </label>
-                        <FoldEnd name={part.heading || 'part'} onHide={() => toggle(part.key)} />
+                        <FoldEnd label={`Hide ${part.heading || 'part'}`} onHide={() => toggle(part.key)} />
                       </div>
                     </div>
                   )}

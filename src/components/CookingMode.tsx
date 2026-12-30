@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useText } from '../hooks/useLanguage'
 import type { CookingBlock } from '../types/recipe'
 import { groupSteps, splitParts } from '../utils/steps'
 import { Block } from './CookingBlocks'
@@ -23,6 +24,7 @@ export function CookingMode({ title, blocks, shoppingList, onClose, finished }: 
   const dialog = useRef<HTMLDialogElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const [listOpen, setListOpen] = useState(false)
+  const t = useText()
 
   const parts = splitParts(blocks)
   const steps = parts.flatMap(({ part, blocks: inPart }) => {
@@ -57,7 +59,7 @@ export function CookingMode({ title, blocks, shoppingList, onClose, finished }: 
   return (
     <dialog
       ref={dialog}
-      aria-label={`Cooking mode: ${title}`}
+      aria-label={`${t.cookingMode}: ${title}`}
       onClose={onClose}
       onKeyDown={(event) => {
         if (event.key === 'ArrowRight') go(index + 1)
@@ -68,16 +70,16 @@ export function CookingMode({ title, blocks, shoppingList, onClose, finished }: 
       <div className="mx-auto flex h-full max-w-3xl flex-col px-5 sm:px-8">
         <div className="flex items-center justify-between gap-3 py-3">
           <button type="button" aria-pressed={listOpen} className={button} onClick={() => setListOpen(!listOpen)}>
-            {listOpen ? 'Back to steps' : 'Shopping list'}
+            {listOpen ? t.backToSteps : t.shoppingList}
           </button>
           <button type="button" className={button} onClick={onClose}>
-            <X aria-hidden="true" className="size-4" /> Close
+            <X aria-hidden="true" className="size-4" /> {t.close}
           </button>
         </div>
 
         <div
           role="progressbar"
-          aria-label="Progress"
+          aria-label={t.progress}
           aria-valuenow={Math.round(((index + 1) / pages.length) * 100)}
           className="h-1 shrink-0 overflow-hidden rounded-full bg-beige"
         >
@@ -86,7 +88,7 @@ export function CookingMode({ title, blocks, shoppingList, onClose, finished }: 
 
         {/* Jump straight to a part, for recipes made over several days. */}
         {parts.some(({ part }) => part?.content.heading) && (
-          <div role="group" aria-label="Parts" className="flex shrink-0 gap-2 overflow-x-auto pt-3">
+          <div role="group" aria-label={t.parts} className="flex shrink-0 gap-2 overflow-x-auto pt-3">
             {parts.map(({ part }) =>
               part?.content.heading ? (
                 <button
@@ -109,8 +111,8 @@ export function CookingMode({ title, blocks, shoppingList, onClose, finished }: 
           ) : done ? (
             <div aria-live="polite" className="page-enter grid min-h-full place-content-center gap-4 text-center">
               <Confetti />
-              <p className="font-serif text-7xl text-terracotta-deep italic sm:text-8xl">Enjoy!</p>
-              <p className="text-xl text-balance">{title ? `You made ${title}.` : 'You made it.'} Well done.</p>
+              <p className="font-serif text-7xl text-terracotta-deep italic sm:text-8xl">{t.enjoy}</p>
+              <p className="text-xl text-balance">{t.youMade(title)}</p>
             </div>
           ) : (
             <div aria-live="polite" className="space-y-8">
@@ -123,17 +125,17 @@ export function CookingMode({ title, blocks, shoppingList, onClose, finished }: 
           )}
         </div>
 
-        <nav aria-label="Steps" className="flex justify-between gap-3 border-t border-line py-4">
+        <nav aria-label={t.steps} className="flex justify-between gap-3 border-t border-line py-4">
           <button type="button" className={button} disabled={index === 0} onClick={() => go(index - 1)}>
-            <ArrowLeft aria-hidden="true" className="size-4" /> Previous
+            <ArrowLeft aria-hidden="true" className="size-4" /> {t.previous}
           </button>
           {index === pages.length - 1 ? (
             <button type="button" className={button} onClick={onClose}>
-              Finish
+              {t.finish}
             </button>
           ) : (
             <button type="button" className={button} onClick={() => go(index + 1)}>
-              Next <ArrowRight aria-hidden="true" className="size-4" />
+              {t.next} <ArrowRight aria-hidden="true" className="size-4" />
             </button>
           )}
         </nav>

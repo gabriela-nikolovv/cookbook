@@ -1,4 +1,5 @@
-import type { BlockDraft, DraftPhoto, IngredientDraft, Recipe, RecipeDraft } from '../types/recipe'
+import type { BlockDraft, DraftPhoto, IngredientDraft, Lang, Recipe, RecipeDraft, TextDraft } from '../types/recipe'
+import { inLanguage, languageNames, languages } from './localize'
 import { joinSections, splitSections } from './steps'
 
 export const newKey = () => crypto.randomUUID()
@@ -14,40 +15,41 @@ export const newBlock = (type: BlockDraft['type']): BlockDraft => ({
   caption: '',
 })
 
-export const emptyDraft = (): RecipeDraft => ({
-  id: newKey(),
+export const emptyText = (): TextDraft => ({
   title: '',
   description: '',
-  category: '',
-  status: 'draft',
-  cover: null,
-  tagIds: [],
   notes: '',
   ingredients: [newIngredient()],
   blocks: [newBlock('instruction')],
 })
 
+export const emptyDraft = (): RecipeDraft => ({
+  id: newKey(),
+  category: '',
+  status: 'draft',
+  cover: null,
+  tagIds: [],
+  texts: { en: emptyText(), bg: emptyText() },
+})
+
 const stored = (path: string | null | undefined): DraftPhoto => (path ? { path } : null)
 const text = (value: string | number | null | undefined) => (value == null ? '' : String(value))
 
-export function toDraft(recipe: Recipe): RecipeDraft {
+function toText(recipe: Recipe, lang: Lang): TextDraft {
+  const { title, description, notes, ingredients, blocks } = inLanguage(recipe, lang)
+  if (!title && !ingredients.length && !blocks.length) return emptyText()
   return {
-    id: recipe.id,
-    title: recipe.title,
-    description: text(recipe.description),
-    category: recipe.category,
-    status: recipe.status,
-    cover: stored(recipe.cover_image_path),
-    tagIds: recipe.tags.map((tag) => tag.id),
-    notes: text(recipe.notes),
-    ingredients: recipe.ingredients.map((item) => ({
+    title,
+    description,
+    notes,
+    ingredients: ingredients.map((item) => ({
       key: item.id,
       spice: item.unit === 'spice',
       quantity: text(item.quantity),
       name: item.name,
       description: text(item.description),
     })),
-    blocks: recipe.cooking_blocks.map((block) => {
+    blocks: blocks.map((block) => {
       const content: Partial<Record<string, string | number>> = block.content
       return {
         key: block.id,
@@ -61,27 +63,45 @@ export function toDraft(recipe: Recipe): RecipeDraft {
   }
 }
 
+export const toDraft = (recipe: Recipe): RecipeDraft => ({
+  id: recipe.id,
+  category: recipe.category,
+  status: recipe.status,
+  cover: stored(recipe.cover_image_path),
+  tagIds: recipe.tags.map((tag) => tag.id),
+  texts: { en: toText(recipe, 'en'), bg: toText(recipe, 'bg') },
+})
+
 const hasText = (...values: string[]) => values.some((value) => value.trim())
-export const usedIngredients = (draft: RecipeDraft) =>
-  draft.ingredients.filter((i) => hasText(i.name, i.quantity, i.description))
+export const usedIngredients = ({ ingredients }: TextDraft) =>
+  ingredients.filter((i) => hasText(i.name, i.quantity, i.description))
 const filled = (b: BlockDraft) => (b.type === 'image' ? Boolean(b.photo) : Boolean(b.photo) || hasText(b.heading, b.text, b.caption))
 
 /**
  * Blocks left completely empty are not saved, nor is a photo block without its photo.
  * A part without a name stays while it has steps, so they are not moved into the part above.
  */
-export const usedBlocks = (draft: RecipeDraft) =>
+export const usedBlocks = ({ blocks }: TextDraft) =>
   joinSections(
-    splitSections(draft.blocks).map(({ part, blocks }) => {
+    splitSections(blocks).map(({ part, blocks }) => {
       const used = blocks.filter(filled)
       return { part: part && (used.length || filled(part)) ? part : undefined, blocks: used }
     }),
   )
 
-/** Returns the first problem, or null when the draft can be saved. Cooking text is never required. */
-export function findProblem(draft: RecipeDraft): string | null {
-  if (!draft.title.trim()) return 'Give the recipe a title.'
-  if (!draft.category) return 'Choose Sweet or Savory.'
-  if (usedIngredients(draft).some((i) => !i.name.trim())) return 'Every ingredient needs a name.'
+export const isWritten = (value: TextDraft) =>
+  hasText(value.title, value.description, value.notes) || usedIngredients(value).length > 0 || usedBlocks(value).length > 0
+
+/** Returns the first problem, or null when the draft can be saved. One language is enough. */
+export function findProblem(draft: RecipeDraft): { message: string; lang?: Lang } | null {
+  const written = languages.filter((lang) => isWritten(draft.texts[lang]))
+  if (!written.length) return { message: 'Give the recipe a title.' }
+  for (const lang of written) {
+    const value = draft.texts[lang]
+    if (!value.title.trim()) return { message: `Give the ${languageNames[lang]} version a title.`, lang }
+    if (usedIngredients(value).some((i) => !i.name.trim()))
+      return { message: `Every ${languageNames[lang]} ingredient needs a name.`, lang }
+  }
+  if (!draft.category) return { message: 'Choose Sweet or Savory.' }
   return null
 }

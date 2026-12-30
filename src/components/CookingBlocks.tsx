@@ -1,5 +1,6 @@
+import { useText } from '../hooks/useLanguage'
 import { imageUrl } from '../services/recipes'
-import type { CookingBlock, PartBlock } from '../types/recipe'
+import type { CookingBlock, Lang, PartBlock } from '../types/recipe'
 import { splitParts } from '../utils/steps'
 import { Bullet } from './Bullet'
 import { Photo } from './Photo'
@@ -15,7 +16,8 @@ function Figure({ path, caption }: { path: string; caption?: string }) {
 }
 
 /** `large` is for cooking mode: bigger type, and no star column or indent. */
-export function Block({ block, large }: { block: Exclude<CookingBlock, PartBlock>; large?: boolean }) {
+export function Block({ block, large, lang }: { block: Exclude<CookingBlock, PartBlock>; large?: boolean; lang?: Lang }) {
+  const t = useText(lang)
   const indent = large ? '' : 'sm:ml-18'
   switch (block.type) {
     case 'instruction': {
@@ -44,7 +46,7 @@ export function Block({ block, large }: { block: Exclude<CookingBlock, PartBlock
       return (
         <aside className={`rounded-2xl bg-terracotta/10 px-5 py-4 ${indent}`}>
           <h3 className="font-sans text-sm font-semibold text-terracotta-deep">
-            {block.content.heading || 'Important'}
+            {block.content.heading || t.important}
           </h3>
           <p className={`mt-1 leading-relaxed whitespace-pre-line ${large ? '' : 'sm:text-sm'}`}>{block.content.text}</p>
         </aside>
@@ -58,16 +60,16 @@ export function Block({ block, large }: { block: Exclude<CookingBlock, PartBlock
   }
 }
 
-export function CookingBlocks({ blocks }: { blocks: CookingBlock[] }) {
+export function CookingBlocks({ blocks, lang }: { blocks: CookingBlock[]; lang?: Lang }) {
   return (
     <div className="max-w-3xl space-y-14">
       {splitParts(blocks).map(({ part, blocks: inPart }) => (
         <div key={part?.id ?? 'start'} className="space-y-10">
           {part?.content.heading && <h3 className="border-b border-line pb-2 text-4xl text-terracotta-deep sm:text-3xl">{part.content.heading}</h3>}
           {inPart.map((block) => (
-            <Block key={block.id} block={block} />
+            <Block key={block.id} block={block} lang={lang} />
           ))}
-          {part?.content.text && <Wait text={part.content.text} />}
+          {part?.content.text && <Wait text={part.content.text} lang={lang} />}
         </div>
       ))}
     </div>
