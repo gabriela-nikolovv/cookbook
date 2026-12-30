@@ -63,6 +63,19 @@
   }
 }
 
+.confetti {
+  position: absolute;
+  top: -2rem;
+  animation: confetti-fall linear both;
+}
+
+@keyframes confetti-fall {
+  to {
+    translate: var(--drift) 110vh;
+    rotate: var(--spin);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

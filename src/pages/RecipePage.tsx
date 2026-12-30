@@ -18,7 +18,7 @@ import { libraryPlace } from '../utils/libraryPlace'
 function RecipeView({ recipe }: { recipe: Recipe }) {
   const { ingredients, cooking_blocks: blocks } = recipe
   const [checked, setChecked] = useState<string[]>([])
-  const [cooking, setCooking] = useState(false)
+  const [cooking, setCooking] = useState<'start' | 'end' | null>(null)
   const toggle = (id: string) =>
     setChecked((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]))
   const shoppingList = <ShoppingList ingredients={ingredients} checked={checked} onToggle={toggle} />
@@ -84,13 +84,20 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
               </h2>
               <button
                 type="button"
-                onClick={() => setCooking(true)}
+                onClick={() => setCooking('start')}
                 className="inline-flex min-h-11 items-center gap-2 rounded-full bg-espresso px-6 font-semibold text-cream transition-colors hover:bg-terracotta-deep"
               >
                 <ChefHat aria-hidden="true" className="size-4" /> Cooking mode
               </button>
             </div>
             <CookingBlocks blocks={blocks} />
+            <button
+              type="button"
+              onClick={() => setCooking('end')}
+              className="mt-14 block py-2 font-serif text-5xl text-terracotta-deep italic underline-offset-8 hover:underline"
+            >
+              Enjoy!
+            </button>
           </section>
         )}
       </div>
@@ -104,7 +111,8 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
               {notes}
             </div>
           }
-          onClose={() => setCooking(false)}
+          onClose={() => setCooking(null)}
+          finished={cooking === 'end'}
         />
       )}
     </article>

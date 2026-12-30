@@ -1,10 +1,12 @@
-import { Plus } from 'lucide-react'
+import { closestCenter, DndContext } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { Plus, Trash2 } from 'lucide-react'
 import type { IngredientDraft } from '../../types/recipe'
 import { capitalized } from '../../utils/capitalize'
 import { newIngredient } from '../../utils/draft'
 import { move } from '../../utils/list'
-import { RowControls } from './RowControls'
-import { field, secondary } from './styles'
+import { Sortable, useDragSensors } from './Sortable'
+import { field, icon, secondary } from './styles'
 
 const columns: { key: 'name' | 'quantity' | 'description'; label: string }[] = [
   { key: 'name', label: 'Ingredient' },
@@ -18,38 +20,63 @@ interface Props {
 }
 
 export function IngredientsEditor({ items, onChange }: Props) {
+  const sensors = useDragSensors()
+
   return (
     <div>
-      <ul className="space-y-3 sm:space-y-1.5">
-        {items.map((item, index) => (
-          <li
-            key={item.key}
-            className="grid grid-cols-[minmax(0,1fr)_7.5rem] items-center gap-1.5 sm:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,4fr)_7.5rem]"
-          >
-            {columns.map(({ key, label }) => (
-              <input
-                key={key}
-                aria-label={`${label} ${index + 1}`}
-                placeholder={label}
-                value={item[key]}
-                onChange={(event) => {
-                  // Quantities stay as typed: "g" and "ml" are not sentences.
-                  const value = key === 'quantity' ? event.target.value : capitalized(event, item[key])
-                  onChange(items.map((other) => (other === item ? { ...item, [key]: value } : other)))
-                }}
-                className={field}
-              />
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={({ active, over }) => {
+          const at = (key: unknown) => items.findIndex((item) => item.key === key)
+          if (over && over.id !== active.id) onChange(move(items, at(active.id), at(over.id)))
+        }}
+      >
+        <SortableContext items={items.map((item) => item.key)} strategy={verticalListSortingStrategy}>
+          <ul className="space-y-3 sm:space-y-1.5">
+            {items.map((item, index) => (
+              <Sortable
+                as="li"
+                key={item.key}
+                id={item.key}
+                data={{ type: 'ingredient', key: item.key, list: 'ingredients' }}
+                name={`ingredient ${index + 1}`}
+                className="flex items-center gap-1"
+              >
+                {(handle) => (
+                  <>
+                    {handle}
+                    <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,7rem)] items-center gap-1.5 sm:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,4fr)_2.5rem]">
+                      {columns.map(({ key, label }) => (
+                        <input
+                          key={key}
+                          aria-label={`${label} ${index + 1}`}
+                          placeholder={label}
+                          value={item[key]}
+                          onChange={(event) => {
+                            // Quantities stay as typed: "g" and "ml" are not sentences.
+                            const value = key === 'quantity' ? event.target.value : capitalized(event, item[key])
+                            onChange(items.map((other) => (other === item ? { ...item, [key]: value } : other)))
+                          }}
+                          className={field}
+                        />
+                      ))}
+                      <button
+                        type="button"
+                        className={`${icon} justify-self-end`}
+                        onClick={() => onChange(items.filter((other) => other !== item))}
+                      >
+                        <Trash2 aria-hidden="true" className="size-4" />
+                        <span className="sr-only">Remove ingredient {index + 1}</span>
+                      </button>
+                    </div>
+                  </>
+                )}
+              </Sortable>
             ))}
-            <RowControls
-              name={`ingredient ${index + 1}`}
-              index={index}
-              count={items.length}
-              onMove={(to) => onChange(move(items, index, to))}
-              onRemove={() => onChange(items.filter((other) => other !== item))}
-            />
-          </li>
-        ))}
-      </ul>
+          </ul>
+        </SortableContext>
+      </DndContext>
       <button type="button" className={`${secondary} mt-4`} onClick={() => onChange([...items, newIngredient()])}>
         <Plus aria-hidden="true" className="size-4" /> Add ingredient
       </button>

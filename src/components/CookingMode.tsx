@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { CookingBlock } from '../types/recipe'
 import { groupSteps, splitParts } from '../utils/steps'
 import { Block } from './CookingBlocks'
+import { Confetti } from './Confetti'
 import { Wait } from './Wait'
 
 const button =
@@ -13,23 +14,28 @@ interface CookingModeProps {
   blocks: CookingBlock[]
   shoppingList: ReactNode
   onClose: () => void
+  /** Open straight on the celebration after the last step. */
+  finished?: boolean
 }
 
 /** One step at a time in large type, with the notes and tips that follow it. */
-export function CookingMode({ title, blocks, shoppingList, onClose }: CookingModeProps) {
+export function CookingMode({ title, blocks, shoppingList, onClose, finished }: CookingModeProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
-  const [index, setIndex] = useState(0)
   const [listOpen, setListOpen] = useState(false)
 
   const parts = splitParts(blocks)
-  const pages = parts.flatMap(({ part, blocks: inPart }) => {
+  const steps = parts.flatMap(({ part, blocks: inPart }) => {
     const steps = groupSteps(inPart)
     // A part with no steps yet still gets its own page.
     if (!steps.length) steps.push([])
     return steps.map((step, number) => ({ part, step, last: number === steps.length - 1 }))
   })
+  // The celebration is a page of its own after the last step.
+  const pages = [...steps, { part: undefined, step: [], last: false }]
+  const [index, setIndex] = useState(finished ? steps.length : 0)
   const page = pages[index]
+  const done = index === steps.length
 
   useEffect(() => {
     dialog.current?.showModal()
@@ -100,6 +106,12 @@ export function CookingMode({ title, blocks, shoppingList, onClose }: CookingMod
         <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto py-8">
           {listOpen ? (
             shoppingList
+          ) : done ? (
+            <div aria-live="polite" className="page-enter grid min-h-full place-content-center gap-4 text-center">
+              <Confetti />
+              <p className="font-serif text-7xl text-terracotta-deep italic sm:text-8xl">Enjoy!</p>
+              <p className="text-xl text-balance">{title ? `You made ${title}.` : 'You made it.'} Well done.</p>
+            </div>
           ) : (
             <div aria-live="polite" className="space-y-8">
               {page.part?.content.heading && <p className="font-serif text-3xl text-terracotta-deep">{page.part.content.heading}</p>}
