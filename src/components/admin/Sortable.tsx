@@ -1,4 +1,4 @@
-import { KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
+import { closestCenter, KeyboardSensor, PointerSensor, pointerWithin, useDroppable, useSensor, useSensors, type CollisionDetection } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { GripVertical } from 'lucide-react'
@@ -49,5 +49,31 @@ export function Sortable({ id, data, name, as: Element = 'div', className = '', 
     >
       {children(handle)}
     </Element>
+  )
+}
+
+/** What each kind of dragged item can be dropped on, best first. */
+const targets: Record<string, string[]> = { part: ['part'], step: ['head', 'step'], extra: ['extra', 'step'] }
+
+export const collide: CollisionDetection = (args) => {
+  const wanted = targets[args.active.data.current?.type] ?? []
+  const type = (id: string | number) => args.droppableContainers.find((item) => item.id === id)?.data.current?.type
+  // Items in a folded part take no room and cannot be dropped on.
+  const droppableContainers = args.droppableContainers.filter(
+    (item) => wanted.includes(item.data.current?.type) && args.droppableRects.get(item.id)?.width,
+  )
+  const within = pointerWithin({ ...args, droppableContainers })
+  within.sort((a, b) => wanted.indexOf(type(a.id)) - wanted.indexOf(type(b.id)))
+  return args.active.data.current?.type !== 'part' && within.length ? within : closestCenter({ ...args, droppableContainers })
+}
+
+/** The top row of a part, which steps can be dropped on. */
+export function PartHead({ part, open, children }: { part: string; open: boolean; children: ReactNode }) {
+  const { setNodeRef, isOver, active } = useDroppable({ id: `head:${part}`, data: { type: 'head', key: part, open } })
+  const target = isOver && active?.data.current?.type === 'step'
+  return (
+    <div ref={setNodeRef} className={`flex items-center gap-1 rounded-xl ${target ? 'outline-2 outline-dashed outline-sage' : ''}`}>
+      {children}
+    </div>
   )
 }

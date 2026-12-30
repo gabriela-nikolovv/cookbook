@@ -1,7 +1,7 @@
-import { closestCenter, DndContext, pointerWithin, useDroppable, type CollisionDetection, type DragEndEvent } from '@dnd-kit/core'
+import { DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { ChevronDown, Plus, Trash2 } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import type { BlockDraft } from '../../types/recipe'
 import { capitalized } from '../../utils/capitalize'
 import { newBlock } from '../../utils/draft'
@@ -9,38 +9,13 @@ import { moveExtra, movePart, moveStep, stepKey } from '../../utils/reorder'
 import { groupSteps, splitSections, type Section } from '../../utils/steps'
 import { Bullet } from '../Bullet'
 import { FoldEnd } from '../FoldEnd'
+import { Outline } from './Outline'
 import { PhotoField } from './PhotoField'
-import { Sortable, useDragSensors } from './Sortable'
+import { collide, PartHead, Sortable, useDragSensors } from './Sortable'
 import { field, icon, label, secondary } from './styles'
 
 const names: Record<BlockDraft['type'], string> = { instruction: 'Step', note: 'Tip', warning: 'Important', image: 'Photo', part: 'Part' }
 const extra = 'inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted transition-colors hover:bg-beige hover:text-espresso'
-
-/** What each kind of dragged item can be dropped on, best first. */
-const targets: Record<string, string[]> = { part: ['part'], step: ['head', 'step'], extra: ['extra', 'step'] }
-
-const collide: CollisionDetection = (args) => {
-  const wanted = targets[args.active.data.current?.type] ?? []
-  const type = (id: string | number) => args.droppableContainers.find((item) => item.id === id)?.data.current?.type
-  // Items in a folded part take no room and cannot be dropped on.
-  const droppableContainers = args.droppableContainers.filter(
-    (item) => wanted.includes(item.data.current?.type) && args.droppableRects.get(item.id)?.width,
-  )
-  const within = pointerWithin({ ...args, droppableContainers })
-  within.sort((a, b) => wanted.indexOf(type(a.id)) - wanted.indexOf(type(b.id)))
-  return args.active.data.current?.type !== 'part' && within.length ? within : closestCenter({ ...args, droppableContainers })
-}
-
-/** The top row of a part, which steps can be dropped on. */
-function PartHead({ part, open, children }: { part: string; open: boolean; children: ReactNode }) {
-  const { setNodeRef, isOver, active } = useDroppable({ id: `head:${part}`, data: { type: 'head', key: part, open } })
-  const target = isOver && active?.data.current?.type === 'step'
-  return (
-    <div ref={setNodeRef} className={`flex items-center gap-1 rounded-xl ${target ? 'outline-2 outline-dashed outline-sage' : ''}`}>
-      {children}
-    </div>
-  )
-}
 
 interface Props {
   blocks: BlockDraft[]
@@ -154,6 +129,13 @@ export function BlocksEditor({ blocks, onChange }: Props) {
       return list.toSpliced(at, 0, newBlock('instruction'))
     })
 
+  function jump(key: string) {
+    const section = sections.find((item) => item.part?.key === key || item.blocks.some((block) => block.key === key))
+    if (section?.part) setClosed((keys) => keys.filter((other) => other !== section.part!.key))
+    // After the part has opened.
+    requestAnimationFrame(() => document.getElementById(`at-${key}`)?.scrollIntoView({ block: 'start' }))
+  }
+
   const stepList = ({ part, blocks: inPart }: Section<BlockDraft>) => {
     const steps = groupSteps(inPart)
     const list = part?.key ?? 'start'
@@ -178,7 +160,7 @@ export function BlocksEditor({ blocks, onChange }: Props) {
                 >
                   {(handle) => (
                     <>
-                      <div className="flex items-center gap-1">
+                      <div id={`at-${key}`} className="flex scroll-mt-20 items-center gap-1">
                         {handle}
                         {main && (
                           <>
@@ -253,82 +235,85 @@ export function BlocksEditor({ blocks, onChange }: Props) {
   }
 
   return (
-    <DndContext sensors={sensors} collisionDetection={collide} onDragEnd={drop}>
-      <div className="space-y-8">
-        <SortableContext items={parts.map((section) => section.part!.key)} strategy={verticalListSortingStrategy}>
-          {sections.map((section) => {
-            const { part } = section
-            if (!part) return <div key="start">{stepList(section)}</div>
+    <div className="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8">
+      <Outline sections={sections} numbers={numbers} onDragEnd={drop} onJump={jump} />
+      <DndContext sensors={sensors} collisionDetection={collide} onDragEnd={drop}>
+        <div className="min-w-0 space-y-8">
+          <SortableContext items={parts.map((section) => section.part!.key)} strategy={verticalListSortingStrategy}>
+            {sections.map((section) => {
+              const { part } = section
+              if (!part) return <div key="start">{stepList(section)}</div>
 
-            const partName = part.heading || 'Part'
-            const open = !closed.includes(part.key)
-            const count = section.blocks.filter((block) => block.type === 'instruction').length
+              const partName = part.heading || 'Part'
+              const open = !closed.includes(part.key)
+              const count = section.blocks.filter((block) => block.type === 'instruction').length
 
-            return (
-              <Sortable
-                key={part.key}
-                id={part.key}
-                data={{ type: 'part', key: part.key, list: 'parts' }}
-                name={partName}
-                className="border-b border-line pb-6"
-              >
-                {(handle) => (
-                  <div data-fold className="scroll-mt-20">
-                    <PartHead part={part.key} open={open}>
-                      {handle}
-                      <button type="button" className={icon} aria-expanded={open} onClick={() => toggle(part.key)}>
-                        <ChevronDown aria-hidden="true" className={`size-5 transition-transform ${open ? '' : '-rotate-90'}`} />
-                        <span className="sr-only">
-                          {open ? 'Hide' : 'Show'} {partName}
-                        </span>
-                      </button>
-                      <input
-                        aria-label="Part name"
-                        placeholder="Part name, e.g. Day 1 · Cream"
-                        value={part.heading}
-                        onChange={(event) => set(part.key, { heading: capitalized(event, part.heading) })}
-                        className={`${field} min-w-0 font-serif text-2xl`}
-                      />
-                      <button
-                        type="button"
-                        className={icon}
-                        onClick={() => {
-                          if (window.confirm('Remove this part? Its steps are kept.')) without([part.key])
-                        }}
-                      >
-                        <Trash2 aria-hidden="true" className="size-4" />
-                        <span className="sr-only">Remove {partName}</span>
-                      </button>
-                    </PartHead>
-                    {!open && (
-                      <p className="ml-21 mt-1 text-sm text-muted">
-                        {count} {count === 1 ? 'step' : 'steps'} hidden
-                      </p>
-                    )}
-                    <div hidden={!open} className="ml-3 mt-4 border-l-2 border-line pl-2 sm:ml-5 sm:pl-4">
-                      {stepList(section)}
-                      <label className="mt-5 block">
-                        <span className={label}>Then wait</span>
+              return (
+                <Sortable
+                  key={part.key}
+                  id={part.key}
+                  data={{ type: 'part', key: part.key, list: 'parts' }}
+                  name={partName}
+                  className="border-b border-line pb-6"
+                >
+                  {(handle) => (
+                    <div id={`at-${part.key}`} data-fold className="scroll-mt-20">
+                      <PartHead part={part.key} open={open}>
+                        {handle}
+                        <button type="button" className={icon} aria-expanded={open} onClick={() => toggle(part.key)}>
+                          <ChevronDown aria-hidden="true" className={`size-5 transition-transform ${open ? '' : '-rotate-90'}`} />
+                          <span className="sr-only">
+                            {open ? 'Hide' : 'Show'} {partName}
+                          </span>
+                        </button>
                         <input
-                          placeholder="e.g. Overnight in the fridge"
-                          value={part.text}
-                          onChange={(event) => set(part.key, { text: capitalized(event, part.text) })}
-                          className={`${field} text-sm`}
+                          aria-label="Part name"
+                          placeholder="Part name, e.g. Day 1 · Cream"
+                          value={part.heading}
+                          onChange={(event) => set(part.key, { heading: capitalized(event, part.heading) })}
+                          className={`${field} min-w-0 font-serif text-2xl`}
                         />
-                      </label>
-                      <FoldEnd name={part.heading || 'part'} onHide={() => toggle(part.key)} />
+                        <button
+                          type="button"
+                          className={icon}
+                          onClick={() => {
+                            if (window.confirm('Remove this part? Its steps are kept.')) without([part.key])
+                          }}
+                        >
+                          <Trash2 aria-hidden="true" className="size-4" />
+                          <span className="sr-only">Remove {partName}</span>
+                        </button>
+                      </PartHead>
+                      {!open && (
+                        <p className="ml-21 mt-1 text-sm text-muted">
+                          {count} {count === 1 ? 'step' : 'steps'} hidden
+                        </p>
+                      )}
+                      <div hidden={!open} className="ml-3 mt-4 border-l-2 border-line pl-2 sm:ml-5 sm:pl-4">
+                        {stepList(section)}
+                        <label className="mt-5 block">
+                          <span className={label}>Then wait</span>
+                          <input
+                            placeholder="e.g. Overnight in the fridge"
+                            value={part.text}
+                            onChange={(event) => set(part.key, { text: capitalized(event, part.text) })}
+                            className={`${field} text-sm`}
+                          />
+                        </label>
+                        <FoldEnd name={part.heading || 'part'} onHide={() => toggle(part.key)} />
+                      </div>
                     </div>
-                  </div>
-                )}
-              </Sortable>
-            )
-          })}
-        </SortableContext>
+                  )}
+                </Sortable>
+              )
+            })}
+          </SortableContext>
 
-        <button type="button" className={secondary} onClick={addPart}>
-          <Plus aria-hidden="true" className="size-4" /> Add part
-        </button>
-      </div>
-    </DndContext>
+          <button type="button" className={secondary} onClick={addPart}>
+            <Plus aria-hidden="true" className="size-4" /> Add part
+          </button>
+        </div>
+      </DndContext>
+    </div>
   )
 }
