@@ -5,6 +5,7 @@ import { CookingBlocks } from '../components/CookingBlocks'
 import { CookingMode } from '../components/CookingMode'
 import { Message } from '../components/Message'
 import { Photo } from '../components/Photo'
+import { PhotoViewer } from '../components/PhotoViewer'
 import { RecipeNotes } from '../components/RecipeNotes'
 import { ShoppingList } from '../components/ShoppingList'
 import { useAsync } from '../hooks/useAsync'
@@ -19,6 +20,8 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
   const { ingredients, cooking_blocks: blocks } = recipe
   const [checked, setChecked] = useState<string[]>([])
   const [cooking, setCooking] = useState<'start' | 'end' | null>(null)
+  const [viewing, setViewing] = useState(false)
+  const cover = imageUrl(recipe.cover_image_path)
   const toggle = (id: string) =>
     setChecked((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]))
   const shoppingList = <ShoppingList ingredients={ingredients} checked={checked} onToggle={toggle} />
@@ -29,12 +32,16 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
       <title>{`${recipe.title} | ${site.name}`}</title>
 
       <header className="grid gap-8 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-14">
-        <Photo
-          src={imageUrl(recipe.cover_image_path)}
-          alt={recipe.title}
-          priority
-          className="aspect-4/3 max-h-[80svh] w-full rounded-3xl"
-        />
+        {/* Without a photo there is only the drawn plate, and nothing to enlarge. */}
+        <button
+          type="button"
+          disabled={!cover}
+          onClick={() => setViewing(true)}
+          className="block w-full cursor-zoom-in! rounded-3xl disabled:cursor-auto!"
+        >
+          <Photo src={cover} alt={recipe.title} priority className="aspect-4/3 max-h-[80svh] w-full rounded-3xl" />
+          {cover && <span className="sr-only">View the photo full screen</span>}
+        </button>
         <div>
           <h1 className="text-5xl leading-[0.95] tracking-tight sm:text-7xl xl:text-8xl">{recipe.title}</h1>
           {recipe.description && <p className="mt-5 max-w-lg text-lg leading-relaxed">{recipe.description}</p>}
@@ -101,6 +108,7 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
           </section>
         )}
       </div>
+      {viewing && cover && <PhotoViewer src={cover} alt={recipe.title} onClose={() => setViewing(false)} />}
       {cooking && (
         <CookingMode
           title={recipe.title}
