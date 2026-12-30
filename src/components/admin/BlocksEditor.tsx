@@ -9,7 +9,7 @@ import { PhotoField } from './PhotoField'
 import { RowControls } from './RowControls'
 import { field, icon, secondary } from './styles'
 
-const names: Record<BlockDraft['type'], string> = { instruction: 'Step', note: 'Note', warning: 'Tip', image: 'Photo', part: 'Part' }
+const names: Record<BlockDraft['type'], string> = { instruction: 'Step', note: 'Tip', warning: 'Important', image: 'Photo', part: 'Part' }
 const extra = 'inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted transition-colors hover:bg-beige hover:text-espresso'
 
 interface Props {
@@ -24,7 +24,7 @@ export function BlocksEditor({ blocks, onChange }: Props) {
 
   const steps = groupSteps(blocks)
   const without = (keys: string[]) => onChange((list) => list.filter((block) => !keys.includes(block.key)))
-  /** A note or tip goes at the end of its step. */
+  /** A tip or important note goes at the end of its step. */
   const addTo = (last: string, type: 'note' | 'warning') =>
     onChange((list) => list.toSpliced(list.findIndex((block) => block.key === last) + 1, 0, newBlock(type)))
 
@@ -39,7 +39,7 @@ export function BlocksEditor({ blocks, onChange }: Props) {
       />
     )
 
-  /** A note, tip or photo that belongs to a step. */
+  /** A tip, important note or photo that belongs to a step. */
   const attached = (block: BlockDraft, name: string) => (
     <div key={block.key} className="ml-3 flex items-start gap-1 border-l-2 border-line pl-3 sm:ml-5 sm:pl-4">
       <div className="min-w-0 flex-1 space-y-2">
@@ -60,7 +60,7 @@ export function BlocksEditor({ blocks, onChange }: Props) {
         ) : (
           <textarea
             aria-label={`${name} text`}
-            placeholder={block.type === 'note' ? 'Your own note' : 'What to watch out for'}
+            placeholder={block.type === 'note' ? 'Your own tip' : 'What to watch out for'}
             rows={1}
             value={block.text}
             onChange={(event) => set(block.key, { text: capitalized(event, block.text) })}
@@ -130,7 +130,7 @@ export function BlocksEditor({ blocks, onChange }: Props) {
                       <Bullet /> Step
                     </h3>
                     {controls(index, name, () => {
-                      if (group.length === 1 || window.confirm('Remove this step with its notes and tips?'))
+                      if (group.length === 1 || window.confirm('Remove this step with its tips and important notes?'))
                         without(group.map((block) => block.key))
                     })}
                   </div>

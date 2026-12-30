@@ -76,7 +76,7 @@ export function findProblem(draft: RecipeDraft): string | null {
       if (!block.heading.trim()) return 'Every part needs a name.'
     } else if (block.type === 'image') {
       if (!block.photo) return 'Every photo block needs a photo.'
-    } else if (!block.text.trim()) return 'Every step, note and tip needs some text.'
+    } else if (!block.text.trim()) return 'Every step, tip and important note needs some text.'
   }
   return null
 }
