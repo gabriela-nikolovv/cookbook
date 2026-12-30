@@ -8,6 +8,7 @@ import { newBlock } from '../../utils/draft'
 import { moveExtra, movePart, moveStep, stepKey } from '../../utils/reorder'
 import { groupSteps, splitSections, type Section } from '../../utils/steps'
 import { Bullet } from '../Bullet'
+import { FoldEnd } from '../FoldEnd'
 import { PhotoField } from './PhotoField'
 import { Sortable, useDragSensors } from './Sortable'
 import { field, icon, label, secondary } from './styles'
@@ -272,7 +273,7 @@ export function BlocksEditor({ blocks, onChange }: Props) {
                 className="border-b border-line pb-6"
               >
                 {(handle) => (
-                  <>
+                  <div data-fold className="scroll-mt-20">
                     <PartHead part={part.key} open={open}>
                       {handle}
                       <button type="button" className={icon} aria-expanded={open} onClick={() => toggle(part.key)}>
@@ -315,8 +316,9 @@ export function BlocksEditor({ blocks, onChange }: Props) {
                           className={`${field} text-sm`}
                         />
                       </label>
+                      <FoldEnd name={part.heading || 'part'} onHide={() => toggle(part.key)} />
                     </div>
-                  </>
+                  </div>
                 )}
               </Sortable>
             )

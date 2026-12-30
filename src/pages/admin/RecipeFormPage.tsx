@@ -3,6 +3,7 @@ import { useBlocker, useNavigate, useParams } from 'react-router-dom'
 import { BlocksEditor } from '../../components/admin/BlocksEditor'
 import { IngredientsEditor } from '../../components/admin/IngredientsEditor'
 import { PhotoField } from '../../components/admin/PhotoField'
+import { SpicesEditor } from '../../components/admin/SpicesEditor'
 import { field, label, primary, secondary } from '../../components/admin/styles'
 import { TagPicker } from '../../components/admin/TagPicker'
 import { Message } from '../../components/Message'
@@ -143,7 +144,14 @@ function RecipeForm({ recipe }: { recipe: Recipe | null }) {
             <PhotoField name="cover" photo={draft.cover} onChange={(photo) => change('cover', photo)} />
           </Section>
           <Section title="Shopping list">
-            <IngredientsEditor items={draft.ingredients} onChange={(items) => change('ingredients', items)} />
+            <IngredientsEditor
+              items={draft.ingredients.filter((item) => !item.spice)}
+              onChange={(items) => change('ingredients', (all) => [...items, ...all.filter((item) => item.spice)])}
+            />
+            <SpicesEditor
+              items={draft.ingredients.filter((item) => item.spice)}
+              onChange={(items) => change('ingredients', (all) => [...all.filter((item) => !item.spice), ...items])}
+            />
             </Section>
             <Section title="Notes">
               <textarea

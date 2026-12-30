@@ -65,7 +65,7 @@ export async function saveRecipe(draft: RecipeDraft, status: RecipeStatus, befor
         status,
         tag_ids: draft.tagIds,
         notes: draft.notes,
-        ingredients: usedIngredients(draft),
+        ingredients: usedIngredients(draft).map((item) => ({ ...item, unit: item.spice ? 'spice' : '' })),
         cooking_blocks: blocks,
       },
     })

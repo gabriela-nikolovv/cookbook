@@ -17,9 +17,11 @@ const columns: { key: 'name' | 'quantity' | 'description'; label: string }[] = [
 interface Props {
   items: IngredientDraft[]
   onChange: (items: IngredientDraft[]) => void
+  noun?: string
+  create?: () => IngredientDraft
 }
 
-export function IngredientsEditor({ items, onChange }: Props) {
+export function IngredientsEditor({ items, onChange, noun = 'ingredient', create = newIngredient }: Props) {
   const sensors = useDragSensors()
 
   return (
@@ -40,7 +42,7 @@ export function IngredientsEditor({ items, onChange }: Props) {
                 key={item.key}
                 id={item.key}
                 data={{ type: 'ingredient', key: item.key, list: 'ingredients' }}
-                name={`ingredient ${index + 1}`}
+                name={`${noun} ${index + 1}`}
                 className="flex items-center gap-1"
               >
                 {(handle) => (
@@ -50,8 +52,8 @@ export function IngredientsEditor({ items, onChange }: Props) {
                       {columns.map(({ key, label }) => (
                         <input
                           key={key}
-                          aria-label={`${label} ${index + 1}`}
-                          placeholder={label}
+                          aria-label={`${key === 'name' ? noun : label} ${index + 1}`}
+                          placeholder={key === 'name' ? noun[0].toUpperCase() + noun.slice(1) : label}
                           value={item[key]}
                           onChange={(event) => {
                             // Quantities stay as typed: "g" and "ml" are not sentences.
@@ -67,7 +69,7 @@ export function IngredientsEditor({ items, onChange }: Props) {
                         onClick={() => onChange(items.filter((other) => other !== item))}
                       >
                         <Trash2 aria-hidden="true" className="size-4" />
-                        <span className="sr-only">Remove ingredient {index + 1}</span>
+                        <span className="sr-only">Remove {noun} {index + 1}</span>
                       </button>
                     </div>
                   </>
@@ -77,8 +79,8 @@ export function IngredientsEditor({ items, onChange }: Props) {
           </ul>
         </SortableContext>
       </DndContext>
-      <button type="button" className={`${secondary} mt-4`} onClick={() => onChange([...items, newIngredient()])}>
-        <Plus aria-hidden="true" className="size-4" /> Add ingredient
+      <button type="button" className={`${secondary} mt-4`} onClick={() => onChange([...items, create()])}>
+        <Plus aria-hidden="true" className="size-4" /> Add {noun}
       </button>
     </div>
   )

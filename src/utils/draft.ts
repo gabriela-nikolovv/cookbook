@@ -42,6 +42,7 @@ export function toDraft(recipe: Recipe): RecipeDraft {
     notes: text(recipe.notes),
     ingredients: recipe.ingredients.map((item) => ({
       key: item.id,
+      spice: item.unit === 'spice',
       quantity: text(item.quantity),
       name: item.name,
       description: text(item.description),

@@ -11,6 +11,8 @@ export interface Ingredient {
   id: string
   name: string
   quantity: string | null
+  /** 'spice' for the folded spices list; there are no units. */
+  unit: string | null
   description: string | null
   position: number
 }
@@ -82,6 +84,7 @@ export type DraftPhoto = { path: string } | { blob: Blob; url: string } | null
 
 export interface IngredientDraft {
   key: string
+  spice?: boolean
   quantity: string
   name: string
   description: string
