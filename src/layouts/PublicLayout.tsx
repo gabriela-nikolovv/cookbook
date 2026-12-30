@@ -30,7 +30,8 @@ export function PublicLayout() {
             </Link>
           )}
           <nav aria-label={t.mainNav} className="flex items-center gap-3.5 text-sm font-medium sm:gap-8 sm:text-base">
-            <NavLink to="/" end className={navLink}>
+            {/* No room on the narrowest phones, where the name leads home. */}
+            <NavLink to="/" end className={`${navLink} ${isHome ? '' : 'max-[22.5rem]:hidden'}`}>
               {t.home}
             </NavLink>
             <NavLink to="/recipes" className={navLink}>

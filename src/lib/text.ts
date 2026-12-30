@@ -3,8 +3,6 @@ import type { TagGroup } from '../utils/tagGroups'
 import type { Lang } from '../types/recipe'
 
 const en = {
-  /** The button shows the language it switches to. */
-  switchTo: 'БГ',
   switchLabel: 'Превключи на български',
   home: 'Home',
   recipes: 'Recipes',
@@ -79,7 +77,6 @@ const en = {
 }
 
 const bg: typeof en = {
-  switchTo: 'EN',
   switchLabel: 'Switch to English',
   home: 'Начало',
   recipes: 'Рецепти',
