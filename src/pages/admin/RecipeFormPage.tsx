@@ -17,6 +17,8 @@ import type { Lang, Recipe, RecipeDraft, RecipeStatus, TextDraft } from '../../t
 import { capitalized } from '../../utils/capitalize'
 import { emptyDraft, findProblem, isWritten, toDraft } from '../../utils/draft'
 import { categoryLabel } from '../../utils/format'
+import { translationPrompt } from '../../lib/prompt'
+import { toRecipeFile } from '../../utils/exportRecipe'
 import { readRecipeFile } from '../../utils/importRecipe'
 import { languageNames, languages } from '../../utils/localize'
 
@@ -215,6 +217,11 @@ function RecipeForm({ recipe, twoSides }: { recipe: Recipe | null; twoSides: boo
                   value={draft.texts[side]}
                   cover={draft.cover}
                   error={fileErrors[side]}
+                  translation={() => {
+                    const slugs = tags.filter((tag) => draft.tagIds.includes(tag.id)).map((tag) => tag.slug)
+                    const file = toRecipeFile(draft.texts[side], side, draft.category, slugs)
+                    return translationPrompt(file, side, side === 'en' ? 'bg' : 'en')
+                  }}
                   onFile={(file) => void importFile(side, file)}
                   onEdit={() => show('write', side)}
                 />

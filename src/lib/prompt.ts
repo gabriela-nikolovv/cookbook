@@ -1,4 +1,4 @@
-import type { Tag } from '../types/recipe'
+import type { Lang, Tag } from '../types/recipe'
 
 /** What to give an AI: it develops the recipe with the owner, then writes the two files the Upload screen reads. */
 export const recipePrompt = (tags: Tag[]) => `You are my recipe developer. I will name a dish, and we will work out the best version of it together for my cookbook website. Talk to me in English.
@@ -55,4 +55,21 @@ About the fields:
 - Use one part with an empty name, unless the recipe has separate stages (a filling, a second day). Then give each part a name. "then_wait" is what to wait for after a part, such as "Overnight in the fridge".
 
 The dish I want:
+`
+
+const english: Record<Lang, string> = { en: 'English', bg: 'Bulgarian' }
+
+/** What to give an AI for a recipe already written in one language. `file` comes from utils/exportRecipe.ts. */
+export const translationPrompt = (file: string, from: Lang, to: Lang) => `Translate my finished recipe below from ${english[from]} into ${english[to]}. Do not ask questions, research or improve it: only translate.
+
+Give me one file named recipe-${to}.json, or a single code block if you cannot make files.
+
+Rules:
+- Keep exactly the same JSON shape, with the same ingredients, amounts, steps, tips and warnings, in the same order.
+- Change "language" to "${to}". Leave "category", "tags" and all field names as they are.
+- Write it the way home cooks speak, not word for word.${
+  to === 'bg' ? '\n- Write units as г, мл, ч.л., с.л., бр. Give titles a capital first letter only.' : '\n- Write units as g, ml, tsp, tbsp.'
+}
+
+${file}
 `

@@ -1,4 +1,4 @@
-import { FileUp, Pencil } from 'lucide-react'
+import { Check, Copy, FileUp, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { imageUrl } from '../../services/recipes'
 import type { CookingBlock, DraftPhoto, Ingredient, Lang, TextDraft } from '../../types/recipe'
@@ -9,7 +9,7 @@ import { Photo } from '../Photo'
 import { RecipeNotes } from '../RecipeNotes'
 import { ShoppingList } from '../ShoppingList'
 import { useText } from '../../hooks/useLanguage'
-import { secondary } from './styles'
+import { field, secondary } from './styles'
 
 const source = (photo: DraftPhoto) => (photo ? ('url' in photo ? photo.url : photo.path) : undefined)
 
@@ -78,14 +78,31 @@ interface Props {
   value: TextDraft
   cover: DraftPhoto
   error?: string
+  /** The request to translate this side into the other language. */
+  translation: () => string
   onFile: (file: File) => void
   onEdit: () => void
 }
 
 /** One half of the two-language screen: a place to drop the file, then its preview. */
-export function LanguageSide({ lang, value, cover, error, onFile, onEdit }: Props) {
+export function LanguageSide({ lang, value, cover, error, translation, onFile, onEdit }: Props) {
+  const [copied, setCopied] = useState(false)
+  // Shown when copying is not allowed, to be copied by hand.
+  const [byHand, setByHand] = useState('')
   const [over, setOver] = useState(false)
   const written = isWritten(value)
+  const other = lang === 'en' ? 'Bulgarian' : 'English'
+
+  async function copy() {
+    const request = translation()
+    try {
+      await navigator.clipboard.writeText(request)
+      setByHand('')
+      setCopied(true)
+    } catch {
+      setByHand(request)
+    }
+  }
 
   const picker = (
     <input
@@ -121,7 +138,11 @@ export function LanguageSide({ lang, value, cover, error, onFile, onEdit }: Prop
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
         <h2 className="text-3xl">{languageNames[lang]}</h2>
         {written && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={secondary} onClick={() => void copy()}>
+              {copied ? <Check aria-hidden="true" className="size-4" /> : <Copy aria-hidden="true" className="size-4" />}
+              {copied ? 'Copied' : 'Copy for translation'}
+            </button>
             <label className={`${secondary} cursor-pointer focus-within:outline-2`}>
               <FileUp aria-hidden="true" className="size-4" /> Replace file
               {picker}
@@ -132,6 +153,14 @@ export function LanguageSide({ lang, value, cover, error, onFile, onEdit }: Prop
           </div>
         )}
       </div>
+      {copied && (
+        <p role="status" className="mt-3 text-sm">
+          Paste it to the AI, then drop the file it gives you on the {other} side.
+        </p>
+      )}
+      {byHand && (
+        <textarea aria-label="Text to copy for translation" readOnly rows={6} value={byHand} onFocus={(event) => event.target.select()} className={`${field} mt-3 text-sm`} />
+      )}
       {error && <p role="alert" className="mt-3 text-sm text-terracotta-deep">{error}</p>}
 
       {written ? (
