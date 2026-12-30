@@ -26,7 +26,7 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
 
   return (
     <article>
-      <title>{recipe.title ? `${recipe.title} | ${site.name}` : site.name}</title>
+      <title>{`${recipe.title} | ${site.name}`}</title>
 
       <header className="grid gap-8 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-14">
         <Photo
@@ -36,7 +36,7 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
           className="aspect-4/3 max-h-[80svh] w-full rounded-3xl"
         />
         <div>
-          {recipe.title && <h1 className="text-5xl leading-[0.95] tracking-tight sm:text-7xl xl:text-8xl">{recipe.title}</h1>}
+          <h1 className="text-5xl leading-[0.95] tracking-tight sm:text-7xl xl:text-8xl">{recipe.title}</h1>
           {recipe.description && <p className="mt-5 max-w-lg text-lg leading-relaxed">{recipe.description}</p>}
           <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-terracotta-deep">
             <li>
