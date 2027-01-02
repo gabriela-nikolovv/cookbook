@@ -1,5 +1,5 @@
 import { ImagePlus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { imageUrl } from '../../services/recipes'
 import type { DraftPhoto } from '../../types/recipe'
 import { prepareImage } from '../../utils/image'
@@ -10,9 +10,11 @@ interface PhotoFieldProps {
   name: string
   photo: DraftPhoto
   onChange: (photo: DraftPhoto) => void
+  /** More buttons beside the photo's own. */
+  children?: ReactNode
 }
 
-export function PhotoField({ name, photo, onChange }: PhotoFieldProps) {
+export function PhotoField({ name, photo, onChange, children }: PhotoFieldProps) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -59,6 +61,7 @@ export function PhotoField({ name, photo, onChange }: PhotoFieldProps) {
             <Trash2 aria-hidden="true" className="size-4" /> Remove {name}
           </button>
         )}
+        {children}
       </div>
       {error && <p role="alert" className="mt-2 text-sm text-terracotta-deep">{error}</p>}
     </div>

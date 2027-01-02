@@ -73,3 +73,12 @@ Rules:
 
 ${file}
 `
+
+/** What to give Gemini for the recipe's thumbnail. The wording is Gabi's own. */
+export const photoPrompt = (dish: string) => `Role: Luxury food magazine art director and commercial photographer creating consistent 4:5 recipe-card thumbnails.
+Dish: ${dish}.
+Framing & plating decisions: Automatically choose the most appetizing vessel and crop for the dish—show interior cross-sections or cut layers for layered cakes, pies, or tarts; show a split or torn interior for cookies, rolls, or pastries; or use a rimless white porcelain bowl/plate for pasta, grains, and saucy dishes. Position the dish far to the right and crop it heavily off the right edge so it dominates the frame while leaving clean negative space on the left.
+Lighting: Fixed dramatic raking side light coming from the upper-left, casting crisp architectural shadows across the dish and surface.
+Color rules: Keep the food's own natural, recipe-accurate colors (including rich cocoa, caramel, sauces, or fillings), with zero green garnishes. Strictly lock the background to a monochrome chalk-white plaster surface with subtle fine grain, no busy patterns, and no yellow or cool color cast.
+Output: Full-bleed edge to edge, 4:5 aspect ratio, no borders, no frames, no mockups, no text, no watermarks.
+`

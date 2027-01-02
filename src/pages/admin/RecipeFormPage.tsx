@@ -5,6 +5,7 @@ import { GalleryField } from '../../components/admin/GalleryField'
 import { IngredientsEditor } from '../../components/admin/IngredientsEditor'
 import { LanguageSide } from '../../components/admin/LanguageSide'
 import { PhotoField } from '../../components/admin/PhotoField'
+import { PhotoPromptButton } from '../../components/admin/PhotoPromptButton'
 import { PromptPanel } from '../../components/admin/PromptPanel'
 import { SpicesEditor } from '../../components/admin/SpicesEditor'
 import { field, label, primary, secondary } from '../../components/admin/styles'
@@ -188,7 +189,9 @@ function RecipeForm({ recipe, twoSides }: { recipe: Recipe | null; twoSides: boo
   )
   const coverField = (
     <>
-      <PhotoField name="cover" photo={draft.cover} onChange={(photo) => change('cover', photo)} />
+      <PhotoField name="cover" photo={draft.cover} onChange={(photo) => change('cover', photo)}>
+        <PhotoPromptButton dish={draft.texts.en.title.trim() || draft.texts.bg.title} />
+      </PhotoField>
       {(draft.cover || draft.gallery.length > 0) && (
         <GalleryField photos={draft.gallery} onChange={(update) => change('gallery', update)} />
       )}
